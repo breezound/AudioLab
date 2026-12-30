@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sub Array Designer</title>
+<title>Sub Array Designer — Cardioid + Arc Simulator</title>
 <style>
   :root {
     --bg: #0c0e12;
@@ -18,6 +18,7 @@
     --warn: #f59e0b;
     --warn-soft: rgba(245, 158, 11, 0.14);
     --ok: #34d399;
+    --blue: #93c5fd;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
@@ -33,13 +34,14 @@
   }
 
   .app {
-    max-width: 1160px;
+    max-width: 1180px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
 
+  /* Top Bar */
   .topbar {
     display: flex;
     align-items: center;
@@ -77,11 +79,12 @@
   }
 
   .badge-dsp {
-    color: #93c5fd;
+    color: var(--blue);
     border-color: rgba(147, 197, 253, 0.35);
     background: rgba(59, 130, 246, 0.1);
   }
 
+  /* Mode Tabs */
   .tabs {
     display: inline-flex;
     flex-wrap: wrap;
@@ -134,9 +137,10 @@
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { filter: brightness(1.1); }
 
+  /* Main Workspace */
   .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 12px;
     align-items: start;
   }
@@ -208,7 +212,7 @@
   .canvas-box {
     position: relative;
     width: 100%;
-    height: 480px;
+    height: 490px;
     background: #080a0e;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -240,6 +244,7 @@
     background: linear-gradient(90deg, #090b10 0%, #1b2340 20%, #6a1438 42%, #e51937 68%, #ff7833 86%, #fff099 100%);
   }
 
+  /* Sidebar */
   .sidebar { display: flex; flex-direction: column; gap: 12px; }
 
   .panel-head {
@@ -262,8 +267,43 @@
     padding: 3px 8px;
     border-radius: 5px;
     cursor: pointer;
+    transition: 0.15s;
   }
   .btn-mini:hover { background: var(--accent); color: #fff; }
+
+  .btn-mini.bypassed {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: var(--warn-soft);
+    color: #fcd34d;
+  }
+
+  .seg-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: 7px;
+  }
+
+  .seg-pair button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .seg-pair button.active {
+    background: var(--panel-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
 
   .ctrl { display: flex; flex-direction: column; gap: 6px; }
 
@@ -271,6 +311,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     font-size: 12px;
   }
 
@@ -287,6 +328,8 @@
     outline: none;
     cursor: pointer;
   }
+
+  .slider:disabled { opacity: 0.35; cursor: not-allowed; }
 
   .slider::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -330,11 +373,12 @@
 
   .divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
 
+  /* DSP Matrix */
   .dsp-list {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-height: 280px;
+    max-height: 290px;
     overflow-y: auto;
     padding-right: 2px;
   }
@@ -361,7 +405,7 @@
   .grp-tag {
     font-family: var(--mono);
     font-size: 9.5px;
-    color: #93c5fd;
+    color: var(--blue);
     background: rgba(59, 130, 246, 0.14);
     border: 1px solid rgba(147, 197, 253, 0.3);
     padding: 1px 5px;
@@ -371,14 +415,14 @@
   .ch-dot { width: 7px; height: 7px; border-radius: 2px; background: #fff; flex-shrink: 0; }
   .ch-dot.inv { background: var(--accent); }
 
-  .ch-pos {
+  .ch-sub {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 9.8px;
     color: var(--muted);
     margin-top: 2px;
   }
 
-  .ch-delay { font-family: var(--mono); font-weight: 600; }
+  .ch-delay { font-family: var(--mono); font-weight: 600; text-align: right; }
 
   .pol {
     font-family: var(--mono);
@@ -402,12 +446,12 @@
     border: 1px solid var(--accent-border);
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 880px) {
     .grid { grid-template-columns: 1fr; }
     .stats-bar { grid-template-columns: repeat(2, 1fr); }
-    .canvas-box { height: 360px; }
+    .canvas-box { height: 370px; }
     .tabs { width: 100%; justify-content: space-between; }
-    .tab { flex: 1; text-align: center; padding: 6px 6px; font-size: 11px; }
+    .tab { flex: 1; text-align: center; padding: 6px 5px; font-size: 11px; }
   }
 </style>
 </head>
@@ -416,13 +460,13 @@
   <header class="topbar">
     <div class="title-block">
       <h1>Sub Array Designer</h1>
-      <span class="badge" id="modeBadge">2 BOXES</span>
-      <span class="badge badge-dsp" id="dspSummary">2 DSP CH</span>
+      <span class="badge" id="modeBadge">8 BOXES</span>
+      <span class="badge badge-dsp" id="dspSummary">4 DSP CH</span>
     </div>
 
     <div class="tabs" id="modeTabs">
-      <button class="tab active" data-mode="cardioid" type="button">Cardioid</button>
-      <button class="tab" data-mode="hybrid" type="button">Hybrid (C+Arc)</button>
+      <button class="tab active" data-mode="cardioid_arc" type="button">Cardioid + Arc</button>
+      <button class="tab" data-mode="cardioid" type="button">Cardioid</button>
       <button class="tab" data-mode="endfire" type="button">End-Fire</button>
       <button class="tab" data-mode="arc" type="button">Arc</button>
       <button class="tab" data-mode="broadside" type="button">Broadside</button>
@@ -435,6 +479,7 @@
   </header>
 
   <div class="grid">
+    <!-- Left: Acoustic Field -->
     <section class="card stage-card">
       <div class="stats-bar">
         <div class="stat">
@@ -473,12 +518,25 @@
       </div>
     </section>
 
+    <!-- Right: Parameters & DSP Matrix -->
     <aside class="card sidebar">
       <div class="panel-head">
         <span>PARAMETERS</span>
         <button id="snapQuarterBtn" class="btn-mini" type="button">Snap dy = λ/4</button>
       </div>
 
+      <!-- Stack Type (Cardioid & Cardioid+Arc) -->
+      <div class="ctrl" id="stackTypeGroup">
+        <div class="ctrl-row">
+          <label>Cardioid Stack Type</label>
+        </div>
+        <div class="seg-pair" id="stackTypeTabs">
+          <button type="button" data-type="1f1r" class="active">1F + 1R (Gradient)</button>
+          <button type="button" data-type="2f1r">2F + 1R (CSA)</button>
+        </div>
+      </div>
+
+      <!-- Target Frequency -->
       <div class="ctrl">
         <div class="ctrl-row">
           <label for="freq">Target Frequency</label>
@@ -494,15 +552,17 @@
         </div>
       </div>
 
+      <!-- Depth Spacing dy -->
       <div class="ctrl" id="dyGroup">
         <div class="ctrl-row">
-          <label for="dy">Depth Spacing (dy)</label>
+          <label for="dy">Cardioid / Depth Spacing (dy)</label>
           <span class="val"><span id="dyVal">1.38</span> m</span>
         </div>
         <input id="dy" class="slider" type="range" min="0.50" max="4.00" step="0.01" value="1.38">
       </div>
 
-      <div class="ctrl" id="dxGroup" style="display:none;">
+      <!-- Horizontal Spacing dx -->
+      <div class="ctrl" id="dxGroup">
         <div class="ctrl-row">
           <label for="dx">Horizontal Spacing (dx)</label>
           <span class="val"><span id="dxVal">1.80</span> m</span>
@@ -510,14 +570,16 @@
         <input id="dx" class="slider" type="range" min="0.60" max="4.00" step="0.01" value="1.80">
       </div>
 
-      <div class="ctrl" id="countGroup" style="display:none;">
+      <!-- Count / Stacks / Depth Rows -->
+      <div class="ctrl" id="countGroup">
         <div class="ctrl-row">
-          <label for="count" id="countLabel">Subwoofer Count</label>
-          <span class="val"><span id="countVal">4</span> <span id="countUnit">boxes</span></span>
+          <label for="count" id="countLabel">Cardioid Stacks</label>
+          <span class="val"><span id="countVal">4</span> <span id="countUnit">stacks</span></span>
         </div>
-        <input id="count" class="slider" type="range" min="2" max="16" step="1" value="4">
+        <input id="count" class="slider" type="range" min="2" max="8" step="1" value="4">
       </div>
 
+      <!-- End-Fire Columns -->
       <div class="ctrl" id="colsGroup" style="display:none;">
         <div class="ctrl-row">
           <label for="cols">End-Fire Columns (Width)</label>
@@ -526,14 +588,19 @@
         <input id="cols" class="slider" type="range" min="1" max="4" step="1" value="1">
       </div>
 
-      <div class="ctrl" id="arcGroup" style="display:none;">
+      <!-- Electronic Arc Angle + A/B Bypass -->
+      <div class="ctrl" id="arcGroup">
         <div class="ctrl-row">
-          <label for="arcAngle">Arc Angle</label>
-          <span class="val"><span id="arcVal">60</span>°</span>
+          <label for="arcAngle">Electronic Arc Angle</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="arcBypassBtn" class="btn-mini" type="button" title="A/B Compare Arc ON vs OFF">Arc: ON</button>
+            <span class="val"><span id="arcVal">60</span>°</span>
+          </div>
         </div>
         <input id="arcAngle" class="slider" type="range" min="0" max="120" step="2" value="60">
       </div>
 
+      <!-- Temperature -->
       <div class="ctrl">
         <div class="ctrl-row">
           <label for="temp">Temperature</label>
@@ -546,7 +613,7 @@
 
       <div class="panel-head">
         <span>DSP DELAY &amp; POLARITY</span>
-        <span id="dspNote" style="font-family:var(--mono);font-weight:500;">Symmetrical</span>
+        <span id="dspNote" style="font-family:var(--mono);font-weight:500;">Grouped (4 ch)</span>
       </div>
       <div class="dsp-list" id="dspList"></div>
     </aside>
@@ -561,6 +628,8 @@
 
   const els = {
     modeTabs: document.querySelectorAll('#modeTabs .tab'),
+    stackTypeGroup: document.getElementById('stackTypeGroup'),
+    stackTypeTabs: document.querySelectorAll('#stackTypeTabs button'),
     modeBadge: document.getElementById('modeBadge'),
     dspSummary: document.getElementById('dspSummary'),
     lobingWarn: document.getElementById('lobingWarn'),
@@ -584,6 +653,7 @@
     arcAngle: document.getElementById('arcAngle'),
     arcVal: document.getElementById('arcVal'),
     arcGroup: document.getElementById('arcGroup'),
+    arcBypassBtn: document.getElementById('arcBypassBtn'),
     temp: document.getElementById('temp'),
     tempVal: document.getElementById('tempVal'),
     speedVal: document.getElementById('speedVal'),
@@ -599,19 +669,21 @@
   };
 
   const STEP = 4;
-  let currentMode = 'cardioid';
-  const modeCounts = { hybrid: 4, endfire: 3, arc: 8, broadside: 8 };
+  let currentMode = 'cardioid_arc';
+  let stackType = '1f1r'; // '1f1r' | '2f1r'
+  let arcBypass = false;
+  const modeCounts = { cardioid_arc: 4, endfire: 3, arc: 8, broadside: 8 };
 
   let viewW = 640;
-  let viewH = 480;
+  let viewH = 490;
   let scale = 14;
   let cx = 320;
-  let cy = 278;
+  let cy = 284;
 
   let cachedHeatmap = null;
   let lastDbGrid = null;
   let lastSources = [];
-  let lastMeta = { c: 347.8, f: 63, dy: 1.38, dx: 1.80, dspCh: 2 };
+  let lastMeta = { c: 347.8, f: 63, dy: 1.38, dx: 1.80, dspCh: 4, totalBoxes: 8 };
   let hoverPos = null;
 
   function syncSlider(el) {
@@ -645,42 +717,57 @@
 
   function buildSources(mode, count, efCols, dy, dx, arcDeg, c) {
     const sources = [];
+    const effectiveArc = arcBypass ? 0 : arcDeg;
+    const frontMult = stackType === '2f1r' ? 2 : 1;
 
     if (mode === 'cardioid') {
-      const rearDelayMs = (dy / c) * 1000;
-      sources.push({ grp: 'F1', label: 'SUB 1 (Front)', x: 0, y: dy / 2, delayMs: 0, inv: false });
-      sources.push({ grp: 'R1', label: 'SUB 2 (Rear)', x: 0, y: -dy / 2, delayMs: rearDelayMs, inv: true });
-      return { sources, dspCh: 2, usesDx: false, usesDy: true };
+      const cardDelayMs = (dy / c) * 1000;
+      sources.push({
+        grp: 'F1',
+        label: frontMult === 2 ? 'Front ×2' : 'Front',
+        x: 0, y: dy / 2,
+        delayMs: 0, inv: false, gain: frontMult, boxes: frontMult,
+        note: `X 0.00m · Y +${(dy / 2).toFixed(2)}m`
+      });
+      sources.push({
+        grp: 'R1',
+        label: 'Rear',
+        x: 0, y: -dy / 2,
+        delayMs: cardDelayMs, inv: true, gain: 1, boxes: 1,
+        note: `Card ${cardDelayMs.toFixed(2)}ms · Y -${(dy / 2).toFixed(2)}m`
+      });
+      return { sources, dspCh: 2, totalBoxes: frontMult + 1, usesDx: false };
     }
 
-    if (mode === 'hybrid') {
-      const stacks = Math.min(8, Math.max(2, count));
-      const rearOffsetMs = (dy / c) * 1000;
-      const arcDelays = calcArcDelays(stacks, dx, arcDeg, c);
+    if (mode === 'cardioid_arc') {
+      const maxStacks = stackType === '2f1r' ? 6 : 8;
+      const stacks = Math.min(maxStacks, Math.max(2, count));
+      const cardDelayMs = (dy / c) * 1000;
+      const arcDelays = calcArcDelays(stacks, dx, effectiveArc, c);
 
       for (let i = 0; i < stacks; i++) {
         const x = (i - (stacks - 1) / 2) * dx;
-        const gIdx = arcDeg > 1 ? symGroupIndex(i, stacks) : 1;
+        const gIdx = effectiveArc > 1 ? symGroupIndex(i, stacks) : 1;
         const aDelay = arcDelays[i];
+
         sources.push({
           grp: `F-G${gIdx}`,
-          label: `S${i + 1} Front`,
-          x,
-          y: dy / 2,
-          delayMs: aDelay,
-          inv: false
+          label: frontMult === 2 ? `S${i + 1} Front ×2` : `S${i + 1} Front`,
+          x, y: dy / 2,
+          delayMs: aDelay, inv: false, gain: frontMult, boxes: frontMult,
+          note: `X ${x >= 0 ? '+' : ''}${x.toFixed(2)}m · Arc ${aDelay.toFixed(2)}ms`
         });
         sources.push({
           grp: `R-G${gIdx}`,
           label: `S${i + 1} Rear`,
-          x,
-          y: -dy / 2,
-          delayMs: aDelay + rearOffsetMs,
-          inv: true
+          x, y: -dy / 2,
+          delayMs: aDelay + cardDelayMs, inv: true, gain: 1, boxes: 1,
+          note: `Arc ${aDelay.toFixed(2)} + Card ${cardDelayMs.toFixed(2)}ms`
         });
       }
-      const dspCh = arcDeg > 1 ? Math.ceil(stacks / 2) * 2 : 2;
-      return { sources, dspCh, usesDx: true, usesDy: true };
+      const dspCh = effectiveArc > 1 ? Math.ceil(stacks / 2) * 2 : 2;
+      const totalBoxes = stacks * (frontMult + 1);
+      return { sources, dspCh, totalBoxes, usesDx: true };
     }
 
     if (mode === 'endfire') {
@@ -694,42 +781,46 @@
           sources.push({
             grp: `ROW ${r + 1}`,
             label: cols > 1 ? `EF C${col + 1}-R${r + 1}` : `EF Row ${r + 1}`,
-            x,
-            y,
-            delayMs,
-            inv: false
+            x, y,
+            delayMs, inv: false, gain: 1, boxes: 1,
+            note: `X ${x >= 0 ? '+' : ''}${x.toFixed(2)}m · Y ${y >= 0 ? '+' : ''}${y.toFixed(2)}m`
           });
         }
       }
-      return { sources, dspCh: rows, usesDx: cols > 1, usesDy: true };
+      return { sources, dspCh: rows, totalBoxes: rows * cols, usesDx: cols > 1 };
     }
 
     if (mode === 'arc') {
       const n = Math.min(16, Math.max(2, count));
-      const arcDelays = calcArcDelays(n, dx, arcDeg, c);
+      const arcDelays = calcArcDelays(n, dx, effectiveArc, c);
       for (let i = 0; i < n; i++) {
         const x = (i - (n - 1) / 2) * dx;
-        const gIdx = arcDeg > 1 ? symGroupIndex(i, n) : 1;
+        const gIdx = effectiveArc > 1 ? symGroupIndex(i, n) : 1;
         sources.push({
           grp: `G${gIdx}`,
           label: `SUB ${i + 1}`,
-          x,
-          y: 0,
-          delayMs: arcDelays[i],
-          inv: false
+          x, y: 0,
+          delayMs: arcDelays[i], inv: false, gain: 1, boxes: 1,
+          note: `X ${x >= 0 ? '+' : ''}${x.toFixed(2)}m · Y 0.00m`
         });
       }
-      const dspCh = arcDeg > 1 ? Math.ceil(n / 2) : 1;
-      return { sources, dspCh, usesDx: true, usesDy: false };
+      const dspCh = effectiveArc > 1 ? Math.ceil(n / 2) : 1;
+      return { sources, dspCh, totalBoxes: n, usesDx: true };
     }
 
     // Broadside
     const n = Math.min(16, Math.max(2, count));
     for (let i = 0; i < n; i++) {
       const x = (i - (n - 1) / 2) * dx;
-      sources.push({ grp: 'ALL', label: `SUB ${i + 1}`, x, y: 0, delayMs: 0, inv: false });
+      sources.push({
+        grp: 'ALL',
+        label: `SUB ${i + 1}`,
+        x, y: 0,
+        delayMs: 0, inv: false, gain: 1, boxes: 1,
+        note: `X ${x >= 0 ? '+' : ''}${x.toFixed(2)}m · Y 0.00m`
+      });
     }
-    return { sources, dspCh: 1, usesDx: true, usesDy: false };
+    return { sources, dspCh: 1, totalBoxes: n, usesDx: true };
   }
 
   function calcFieldMag(mx, my, sources, f, c) {
@@ -738,7 +829,7 @@
     for (const s of sources) {
       const r = Math.max(0.6, Math.hypot(mx - s.x, my - s.y));
       const phase = k * r + 2 * Math.PI * f * (s.delayMs / 1000) + (s.inv ? Math.PI : 0);
-      const amp = 1 / r;
+      const amp = (s.gain || 1) / r;
       re += amp * Math.cos(phase);
       im += amp * Math.sin(phase);
     }
@@ -771,12 +862,14 @@
   }
 
   function configureControlsForMode() {
-    const showDy = ['cardioid', 'hybrid', 'endfire'].includes(currentMode);
+    const isCard = currentMode === 'cardioid' || currentMode === 'cardioid_arc';
+    const showDy = isCard || currentMode === 'endfire';
     const showCols = currentMode === 'endfire';
-    const showDx = ['hybrid', 'arc', 'broadside'].includes(currentMode) || (showCols && +els.cols.value > 1);
-    const showArc = ['hybrid', 'arc'].includes(currentMode);
+    const showDx = ['cardioid_arc', 'arc', 'broadside'].includes(currentMode) || (showCols && +els.cols.value > 1);
+    const showArc = ['cardioid_arc', 'arc'].includes(currentMode);
     const showCount = currentMode !== 'cardioid';
 
+    els.stackTypeGroup.style.display = isCard ? 'flex' : 'none';
     els.dyGroup.style.display = showDy ? 'flex' : 'none';
     els.snapQuarterBtn.style.display = showDy ? 'inline-block' : 'none';
     els.dxGroup.style.display = showDx ? 'flex' : 'none';
@@ -784,11 +877,14 @@
     els.arcGroup.style.display = showArc ? 'flex' : 'none';
     els.countGroup.style.display = showCount ? 'flex' : 'none';
 
-    if (currentMode === 'hybrid') {
-      els.count.min = 2; els.count.max = 8;
-      els.countLabel.textContent = 'Cardioid Stacks (×2)';
+    if (currentMode === 'cardioid_arc') {
+      const maxS = stackType === '2f1r' ? 6 : 8;
+      els.count.min = 2;
+      els.count.max = maxS;
+      if (modeCounts.cardioid_arc > maxS) modeCounts.cardioid_arc = maxS;
+      els.countLabel.textContent = stackType === '2f1r' ? 'Cardioid Stacks (×3 CSA)' : 'Cardioid Stacks (×2)';
       els.countUnit.textContent = 'stacks';
-      els.count.value = modeCounts.hybrid;
+      els.count.value = modeCounts.cardioid_arc;
     } else if (currentMode === 'endfire') {
       els.count.min = 2; els.count.max = 4;
       els.countLabel.textContent = 'End-Fire Depth';
@@ -807,7 +903,7 @@
   function resizeCanvas() {
     const rect = canvasBox.getBoundingClientRect();
     const w = Math.max(240, Math.floor((rect.width || 640) / STEP) * STEP);
-    const h = Math.max(240, Math.floor((rect.height || 480) / STEP) * STEP);
+    const h = Math.max(240, Math.floor((rect.height || 490) / STEP) * STEP);
     if (w === viewW && h === viewH && cachedHeatmap) return;
     viewW = w;
     viewH = h;
@@ -820,11 +916,14 @@
     if (currentMode !== 'cardioid') {
       modeCounts[currentMode] = +els.count.value;
     }
-
-    // Dynamic dx visibility for multi-column End-Fire
     if (currentMode === 'endfire') {
       els.dxGroup.style.display = +els.cols.value > 1 ? 'flex' : 'none';
     }
+
+    els.arcAngle.disabled = arcBypass;
+    els.arcBypassBtn.textContent = arcBypass ? 'Arc: BYPASS' : 'Arc: ON';
+    els.arcBypassBtn.classList.toggle('bypassed', arcBypass);
+
     [els.freq, els.dy, els.dx, els.count, els.cols, els.arcAngle, els.temp].forEach(syncSlider);
 
     const f = +els.freq.value;
@@ -845,7 +944,7 @@
     els.dxVal.textContent = dx.toFixed(2);
     els.countVal.textContent = count;
     els.colsVal.textContent = efCols;
-    els.arcVal.textContent = arcDeg;
+    els.arcVal.textContent = arcBypass ? '0' : arcDeg;
     els.tempVal.textContent = temp;
 
     els.speedVal.textContent = `${c.toFixed(1)} m/s`;
@@ -854,15 +953,14 @@
 
     els.freqPresets.forEach(btn => btn.classList.toggle('active', +btn.dataset.f === f));
 
-    const { sources, dspCh, usesDx } = buildSources(currentMode, count, efCols, dy, dx, arcDeg, c);
+    const { sources, dspCh, totalBoxes, usesDx } = buildSources(currentMode, count, efCols, dy, dx, arcDeg, c);
     lastSources = sources;
-    lastMeta = { c, f, dy, dx, dspCh };
+    lastMeta = { c, f, dy, dx, dspCh, totalBoxes };
 
-    els.modeBadge.textContent = `${sources.length} BOXES`;
+    els.modeBadge.textContent = `${totalBoxes} BOXES`;
     els.dspSummary.textContent = `${dspCh} DSP CH`;
     els.dspNote.textContent = dspCh < sources.length ? `Grouped (${dspCh} ch)` : `${dspCh} ch`;
 
-    // Lobing Warning Check (dx > lambda / 2)
     if (usesDx && dx > halfLambda) {
       els.lobingWarn.style.display = 'block';
       els.lobingWarn.textContent = `⚠ Lobing Risk: dx (${dx.toFixed(2)}m) > λ/2 (${halfLambda.toFixed(2)}m @ ${f}Hz) — ลดระยะ dx หรือลดจุด Crossover`;
@@ -870,7 +968,6 @@
       els.lobingWarn.style.display = 'none';
     }
 
-    // Auto-fit map scale for wide arrays (up to 16 boxes)
     const xs = sources.map(s => s.x);
     const arrayWidth = Math.max(...xs) - Math.min(...xs);
     const spanMeters = Math.max(34, arrayWidth + 14);
@@ -878,13 +975,11 @@
     cy = viewH * 0.58;
     scale = Math.min(viewW, viewH) / spanMeters;
 
-    // F/B Rejection (+/- 12m)
     const fMag = calcFieldMag(0, 12, sources, f, c);
     const rMag = calcFieldMag(0, -12, sources, f, c);
     const fbDb = 20 * Math.log10((fMag + 1e-9) / (rMag + 1e-9));
     els.fbVal.textContent = `${fbDb >= 0 ? '+' : ''}${fbDb.toFixed(1)} dB`;
 
-    // DSP List
     els.dspList.innerHTML = sources.map(s => `
       <div class="dsp-row">
         <div>
@@ -893,14 +988,13 @@
             <span>${s.label}</span>
             <span class="grp-tag">${s.grp}</span>
           </div>
-          <div class="ch-pos">X ${s.x >= 0 ? '+' : ''}${s.x.toFixed(2)}m · Y ${s.y >= 0 ? '+' : ''}${s.y.toFixed(2)}m</div>
+          <div class="ch-sub">${s.note}</div>
         </div>
         <div class="ch-delay">${s.delayMs.toFixed(2)} ms</div>
         <span class="pol ${s.inv ? 'inv' : 'norm'}">${s.inv ? 'Ø INV' : '+ NORM'}</span>
       </div>
     `).join('');
 
-    // Render 2D SPL Grid
     const cols = viewW / STEP;
     const rows = viewH / STEP;
     const mags = new Float32Array(cols * rows);
@@ -947,7 +1041,6 @@
     ctx.putImageData(cachedHeatmap, 0, 0);
     ctx.save();
 
-    // Dynamic Distance Rings
     const maxRing = Math.ceil((Math.max(viewW, viewH) / scale) / 5) * 5;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
     ctx.lineWidth = 1;
@@ -964,7 +1057,6 @@
       }
     }
 
-    // Angle Guides
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
     const maxRad = maxRing * scale;
     [-60, -30, 30, 60].forEach(deg => {
@@ -976,25 +1068,40 @@
     });
     ctx.setLineDash([]);
 
-    // Axes
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
     ctx.beginPath();
     ctx.moveTo(0, cy); ctx.lineTo(viewW, cy);
     ctx.moveTo(cx, 0); ctx.lineTo(cx, viewH);
     ctx.stroke();
 
-    // Sub Cabinets
+    // Draw Sub Cabinets (with front/rear direction tick)
     for (const s of lastSources) {
       const sx = cx + s.x * scale;
       const sy = cy - s.y * scale;
+      const w = s.boxes === 2 ? 14 : 11;
+      const h = 9;
+
       ctx.fillStyle = s.inv ? '#e51937' : '#ffffff';
       ctx.strokeStyle = '#0c0e12';
       ctx.lineWidth = 1.8;
-      ctx.fillRect(sx - 5.5, sy - 4.5, 11, 9);
-      ctx.strokeRect(sx - 5.5, sy - 4.5, 11, 9);
+      ctx.fillRect(sx - w / 2, sy - h / 2, w, h);
+      ctx.strokeRect(sx - w / 2, sy - h / 2, w, h);
+
+      ctx.fillStyle = '#0c0e12';
+      ctx.beginPath();
+      if (s.inv) {
+        ctx.moveTo(sx - 2.5, sy - 1.5);
+        ctx.lineTo(sx + 2.5, sy - 1.5);
+        ctx.lineTo(sx, sy + 2.2);
+      } else {
+        ctx.moveTo(sx - 2.5, sy + 1.8);
+        ctx.lineTo(sx + 2.5, sy + 1.8);
+        ctx.lineTo(sx, sy - 2.2);
+      }
+      ctx.closePath();
+      ctx.fill();
     }
 
-    // Hover Crosshair
     if (hoverPos) {
       const { px, py } = hoverPos;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
@@ -1021,6 +1128,21 @@
     });
   });
 
+  els.stackTypeTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      els.stackTypeTabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      stackType = btn.dataset.type;
+      configureControlsForMode();
+      computeAndRender();
+    });
+  });
+
+  els.arcBypassBtn.addEventListener('click', () => {
+    arcBypass = !arcBypass;
+    computeAndRender();
+  });
+
   [els.freq, els.dy, els.dx, els.count, els.cols, els.arcAngle, els.temp].forEach(el => {
     el.addEventListener('input', computeAndRender);
   });
@@ -1042,11 +1164,11 @@
   els.copyDspBtn.addEventListener('click', () => {
     const text = [
       `Sub Array DSP Sheet`,
-      `Mode: ${currentMode.toUpperCase()} | Boxes: ${lastSources.length} | Min DSP Ch: ${lastMeta.dspCh}`,
+      `Mode: ${currentMode.toUpperCase()} (${stackType.toUpperCase()}) | Boxes: ${lastMeta.totalBoxes} | Min DSP Ch: ${lastMeta.dspCh}`,
       `Target: ${lastMeta.f} Hz | dy: ${lastMeta.dy.toFixed(2)} m | dx: ${lastMeta.dx.toFixed(2)} m | c: ${lastMeta.c.toFixed(1)} m/s`,
-      `----------------------------------------------------------------`,
+      `--------------------------------------------------------------------`,
       ...lastSources.map(s =>
-        `[${s.grp.padEnd(5)}] ${s.label.padEnd(13)} | X:${s.x.toFixed(2)}m Y:${s.y.toFixed(2)}m | Delay: ${s.delayMs.toFixed(2)} ms | ${s.inv ? 'INV (180°)' : 'NORM (+)'}`
+        `[${s.grp.padEnd(5)}] ${s.label.padEnd(13)} | Delay: ${s.delayMs.toFixed(2)} ms | ${s.inv ? 'INV (180°)' : 'NORM (+)'} | ${s.note}`
       )
     ].join('\n');
 
@@ -1065,14 +1187,14 @@
     hoverPos = null;
     drawOverlay();
     const link = document.createElement('a');
-    link.download = `sub-array-${currentMode}-${lastSources.length}box-${lastMeta.f}hz.png`;
+    link.download = `sub-array-${currentMode}-${lastMeta.totalBoxes}box-${lastMeta.f}hz.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   });
 
   canvas.addEventListener('mousemove', (e) => {
     if (!lastDbGrid) return;
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvasBox.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * viewW;
     const py = ((e.clientY - rect.top) / rect.height) * viewH;
     const cols = viewW / STEP;
@@ -1096,8 +1218,10 @@
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(resizeCanvas).observe(canvasBox);
   }
+  window.addEventListener('resize', resizeCanvas);
+
   configureControlsForMode();
-  resizeCanvas();
+  requestAnimationFrame(resizeCanvas);
 })();
 </script>
 </body>
