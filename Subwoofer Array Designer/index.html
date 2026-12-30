@@ -531,33 +531,46 @@
     border: 1px solid rgba(196, 181, 253, 0.35);
   }
 
-  /* Home Button Footer */
+  /* Home Navigation Footer (Matched to Simulator Theme) */
   .home-footer {
     display: flex;
     justify-content: center;
-    padding: 12px 0 6px;
+    padding: 8px 0 4px;
   }
 
   .home-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 170px;
-    padding: 11px 32px;
+    gap: 9px;
+    min-width: 172px;
+    padding: 10px 26px;
     border-radius: 8px;
-    background: #ff9500;
-    color: #0c0e12;
-    font-size: 14px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.04em;
     text-decoration: none;
-    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .home-btn svg {
+    color: var(--accent);
+    transition: transform 0.16s ease;
   }
 
   .home-btn:hover {
-    filter: brightness(1.08);
+    background: var(--panel-2);
+    border-color: var(--accent-border);
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(255, 149, 0, 0.28);
+    box-shadow: inset 0 -2px 0 var(--accent), 0 6px 20px rgba(229, 25, 55, 0.22);
+  }
+
+  .home-btn:hover svg {
+    transform: translateX(-3px);
   }
 
   .home-btn:active {
@@ -815,7 +828,13 @@
 
   <!-- Home Navigation Button -->
   <footer class="home-footer">
-    <a class="home-btn" href="https://breezound.github.io/AudioLab/" target="_top">Breezound</a>
+    <a class="home-btn" href="https://breezound.github.io/AudioLab/" target="_top" aria-label="กลับหน้าหลัก Breezound">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+      <span>Breezound</span>
+    </a>
   </footer>
 </div>
 
@@ -1157,7 +1176,6 @@
       return { sources, dspCh: rows * colGroups, totalBoxes: rows * cols, lobingDist: dx, checkLobing: true };
     }
 
-    // Physical Arc + Electronic Arc
     const n = Math.min(16, Math.max(3, count));
     const physRad = (physDeg * Math.PI) / 180;
     const arcLen = (n - 1) * dx;
