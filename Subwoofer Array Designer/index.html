@@ -531,6 +531,39 @@
     border: 1px solid rgba(196, 181, 253, 0.35);
   }
 
+  /* Home Button Footer */
+  .home-footer {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0 6px;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 170px;
+    padding: 11px 32px;
+    border-radius: 8px;
+    background: #ff9500;
+    color: #0c0e12;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .home-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(255, 149, 0, 0.28);
+  }
+
+  .home-btn:active {
+    transform: translateY(0);
+  }
+
   @media (max-width: 920px) {
     .grid { grid-template-columns: 1fr; }
     .stats-bar { grid-template-columns: repeat(2, 1fr); }
@@ -660,7 +693,6 @@
           <button id="snapQuarterBtn" class="btn-mini" type="button">Snap dy = λ/4</button>
         </div>
 
-        <!-- Cardioid Stack Type -->
         <div class="ctrl" id="stackTypeGroup">
           <div class="ctrl-row"><label>Cardioid Stack Type</label></div>
           <div class="seg-group" id="stackTypeTabs">
@@ -670,7 +702,6 @@
           </div>
         </div>
 
-        <!-- Physical Arc Cabinet Directivity -->
         <div class="ctrl" id="physDirGroup" style="display:none;">
           <div class="ctrl-row"><label>Cabinet Directivity</label></div>
           <div class="seg-group two-col" id="physDirTabs">
@@ -679,7 +710,6 @@
           </div>
         </div>
 
-        <!-- Primary Count -->
         <div class="ctrl" id="countGroup">
           <div class="ctrl-row">
             <label for="count" id="countLabel">Cardioid Stacks</label>
@@ -688,7 +718,6 @@
           <input id="count" class="slider" type="range" min="2" max="8" step="1" value="4">
         </div>
 
-        <!-- End-Fire Columns (Hybrid End-Fire + Arc) -->
         <div class="ctrl" id="colsGroup" style="display:none;">
           <div class="ctrl-row">
             <label for="cols">End-Fire Columns (Width)</label>
@@ -697,7 +726,6 @@
           <input id="cols" class="slider" type="range" min="2" max="6" step="1" value="3">
         </div>
 
-        <!-- Depth Spacing dy -->
         <div class="ctrl" id="dyGroup">
           <div class="ctrl-row">
             <label for="dy">Depth Spacing (dy)</label>
@@ -706,7 +734,6 @@
           <input id="dy" class="slider" type="range" min="0.50" max="4.00" step="0.01" value="1.38">
         </div>
 
-        <!-- Horizontal Spacing dx -->
         <div class="ctrl" id="dxGroup">
           <div class="ctrl-row">
             <label for="dx" id="dxLabel">Horizontal Spacing (dx)</label>
@@ -715,7 +742,6 @@
           <input id="dx" class="slider" type="range" min="0.60" max="4.00" step="0.01" value="1.80">
         </div>
 
-        <!-- L/R Stage Width -->
         <div class="ctrl" id="lrSpanGroup" style="display:none;">
           <div class="ctrl-row">
             <label for="lrSpan">L/R Separation (Stage Width)</label>
@@ -724,7 +750,6 @@
           <input id="lrSpan" class="slider" type="range" min="3.0" max="20.0" step="0.5" value="8.0">
         </div>
 
-        <!-- Physical Curve Angle -->
         <div class="ctrl" id="physAngleGroup" style="display:none;">
           <div class="ctrl-row">
             <label for="physAngle">Physical Curve Angle</label>
@@ -740,7 +765,6 @@
           <span><span class="step-num">3</span>DSP Beamforming &amp; Shading</span>
         </div>
 
-        <!-- Electronic Arc Angle + A/B -->
         <div class="ctrl" id="arcGroup">
           <div class="ctrl-row">
             <label for="arcAngle" id="arcLabel">Electronic Arc Angle</label>
@@ -752,7 +776,6 @@
           <input id="arcAngle" class="slider" type="range" min="0" max="120" step="2" value="60">
         </div>
 
-        <!-- Level Shading -->
         <div class="ctrl" id="shadingGroup">
           <div class="ctrl-row">
             <label for="shading">Level Shading (Edge Taper)</label>
@@ -770,7 +793,6 @@
           </div>
         </div>
 
-        <!-- Rear Gain Trim -->
         <div class="ctrl" id="rearTrimGroup">
           <div class="ctrl-row">
             <label for="rearTrim">Cardioid Rear Gain Trim</label>
@@ -790,6 +812,11 @@
       </div>
     </aside>
   </div>
+
+  <!-- Home Navigation Button -->
+  <footer class="home-footer">
+    <a class="home-btn" href="https://breezound.github.io/AudioLab/" target="_top">Breezound</a>
+  </footer>
 </div>
 
 <script>
@@ -866,8 +893,8 @@
 
   const STEP = 4;
   let currentMode = 'cardioid_arc';
-  let stackType = '1f1r'; // '1f1r' | '2f1r' | 'native'
-  let physDir = 'omni';   // 'omni' | 'cardioid'
+  let stackType = '1f1r';
+  let physDir = 'omni';
   let arcBypass = false;
   let shadingBypass = false;
 
@@ -945,7 +972,6 @@
     const sources = [];
     const effArc = arcBypass ? 0 : arcDeg;
 
-    // --- BASIC 1: L/R ---
     if (mode === 'lr') {
       const perSide = Math.min(4, Math.max(1, count));
       const half = lrSpan / 2;
@@ -966,7 +992,6 @@
       return { sources, dspCh: 1, totalBoxes: perSide * 2, lobingDist: lrSpan, checkLobing: true };
     }
 
-    // --- BASIC 2: BROADSIDE ---
     if (mode === 'broadside') {
       const n = Math.min(16, Math.max(2, count));
       for (let i = 0; i < n; i++) {
@@ -982,7 +1007,6 @@
       return { sources, dspCh: 1, totalBoxes: n, lobingDist: dx, checkLobing: true };
     }
 
-    // --- BASIC 3: CARDIOID (SINGLE STACK) ---
     if (mode === 'cardioid') {
       if (stackType === 'native') {
         sources.push({
@@ -1015,7 +1039,6 @@
       return { sources, dspCh: 2, totalBoxes: frontBoxes + 1, lobingDist: 0, checkLobing: false };
     }
 
-    // --- BASIC 4: END-FIRE (SINGLE COLUMN) ---
     if (mode === 'endfire') {
       const rows = Math.min(4, Math.max(2, count));
       for (let r = 0; r < rows; r++) {
@@ -1032,7 +1055,6 @@
       return { sources, dspCh: rows, totalBoxes: rows, lobingDist: 0, checkLobing: false };
     }
 
-    // --- BASIC 5: ARC (OMNI + ELECTRONIC ARC) ---
     if (mode === 'arc') {
       const n = Math.min(16, Math.max(2, count));
       const xCoords = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * dx);
@@ -1054,7 +1076,6 @@
       return { sources, dspCh, totalBoxes: n, lobingDist: dx, checkLobing: true };
     }
 
-    // --- HYBRID 6: CARDIOID + ARC ---
     if (mode === 'cardioid_arc') {
       const maxS = stackType === '2f1r' ? 6 : 8;
       const stacks = Math.min(maxS, Math.max(2, count));
@@ -1108,7 +1129,6 @@
       return { sources, dspCh, totalBoxes: stacks * (frontBoxes + 1), lobingDist: dx, checkLobing: true };
     }
 
-    // --- HYBRID 7: END-FIRE + ARC ---
     if (mode === 'endfire_arc') {
       const rows = Math.min(4, Math.max(2, count));
       const cols = Math.min(6, Math.max(2, efCols));
@@ -1137,7 +1157,7 @@
       return { sources, dspCh: rows * colGroups, totalBoxes: rows * cols, lobingDist: dx, checkLobing: true };
     }
 
-    // --- HYBRID 8: PHYSICAL ARC + ELECTRONIC ARC ---
+    // Physical Arc + Electronic Arc
     const n = Math.min(16, Math.max(3, count));
     const physRad = (physDeg * Math.PI) / 180;
     const arcLen = (n - 1) * dx;
@@ -1384,7 +1404,6 @@
       els.lobingWarn.style.display = 'none';
     }
 
-    // Auto-fit map scale
     const xs = sources.map(s => s.x);
     const ys = sources.map(s => s.y);
     const spanX = Math.max(...xs) - Math.min(...xs);
@@ -1394,7 +1413,6 @@
     cy = viewH * 0.58;
     scale = Math.min(viewW, viewH) / spanMeters;
 
-    // Far-field Telemetry Point
     const refDist = Math.max(12, Math.round(spanX * 0.85));
     const fMag = calcFieldMag(0, refDist, sources, f, c);
     const rMag = calcFieldMag(0, -refDist, sources, f, c);
@@ -1407,7 +1425,6 @@
     els.sideCovVal.textContent = `${sideDb >= 0 ? '+' : ''}${sideDb.toFixed(1)} dB`;
     els.sideCovSub.textContent = `vs Center @${refDist}m`;
 
-    // DSP Patch List
     els.dspList.innerHTML = sources.map(s => {
       const dotCls = s.inv ? 'inv' : (s.directivity === 'native_cardioid' ? 'native' : '');
       const polCls = s.inv ? 'inv' : (s.directivity === 'native_cardioid' ? 'card' : 'norm');
@@ -1430,7 +1447,6 @@
       `;
     }).join('');
 
-    // Compute 2D SPL Grid
     const cols = viewW / STEP;
     const rows = viewH / STEP;
     const mags = new Float32Array(cols * rows);
@@ -1516,7 +1532,6 @@
     ctx.moveTo(cx, 0); ctx.lineTo(cx, viewH);
     ctx.stroke();
 
-    // Draw Cabinets
     for (const s of lastSources) {
       const sx = cx + s.x * scale;
       const sy = cy - s.y * scale;
@@ -1558,7 +1573,6 @@
     ctx.restore();
   }
 
-  // Events
   els.modeTabs.forEach(btn => {
     btn.addEventListener('click', () => {
       els.modeTabs.forEach(b => b.classList.remove('active'));
