@@ -1,37 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
+<html lang="th">
+<head>
     <meta charset="UTF-8">
-    <title>download the app</title>
-    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breezound | Interactive Knowledge Lab</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+        }
+        header { text-align: center; margin-bottom: 50px; }
+        h1 { color: #ff9800; font-size: 2.5em; margin-bottom: 10px; }
+        
+        .lab-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+        .tool-card {
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            transition: transform 0.3s, border 0.3s;
+            text-decoration: none;
+            color: inherit;
+        }
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border: 1px solid #ff9800;
+        }
+        .tool-card h3 { margin-top: 0; color: #ff9800; }
+        .tool-card p { font-size: 0.9em; color: #aaa; }
+    </style>
+</head>
+<body>
 
-  </head>
-    
-  <body>
-  <div id="newsspec-19854-app" class="news-app-promo">
-    <div class="news-app-promo-text">
-        <div class="news-app-promo-text__tagline">The best way to get news on the go</div><br>
-        <div class="news-app-promo-text__download">Download the NAYN.CO App.</div>
-    </div>
-    <div class="news-app-promo__section">
-        <div class="news-app-promo-subsection">
-            <img class="news-app-promo__bbc-logo" src="//news.files.bbci.co.uk/include/newsspec/19854/assets/app-project-assets/bbc_news_logo.svg" width="106" height="106">
-        </div>
-        <div class="news-app-promo-subsection">
-            <a class="news-app-promo-subsection--link news-app-promo-subsection--playstore" href="https://play.google.com/store/apps/details?id=bbc.mobile.news.ww&amp;hl=en" target="_parent">
-                <img class="news-app-promo__play-store" src="//news.files.bbci.co.uk/include/newsspec/19854/assets/app-project-assets/google_play_store.svg" width="161" height="auto" border="0">
-            </a>
-            <a class="news-app-promo-subsection--link news-app-promo-subsection--appstore" href="https://itunes.apple.com/us/app/bbc-news/id364147881?mt=8" target="_parent">
-                <img class="news-app-promo__app-store" src="//news.files.bbci.co.uk/include/newsspec/19854/assets/app-project-assets/ios_app_store.svg" width="161" height="auto" border="0">
-            </a>
-        </div>
-    </div>
-    <div class="news-app-promo__section">
+    <header>
+        <h1>BREEZOUND LAB</h1>
+        <p>Interactive Tools for Professional Sound Engineering</p>
+    </header>
 
+   <div class="lab-container">
+        <a href="Comb Filtering Simulator/" class="tool-card">
+            <h3>Comb Filtering Simulator</h3>
+            <p>วิเคราะห์ปรากฏการณ์ของเสียงจากแหล่งกำเนิด 2 แหล่งที่วางห่างกัน</p>
+        </a> 
+        
+        <a href="cardioid_sub_simulator/" class="tool-card">
+            <h3>Cardioid Sub Simulator</h3>
+            <p>วิเคราะห์ปรากฏการณ์ของเสียงจากการทำ Cardioid Subwoofer Arrays</p>
+        </a>
+       <a href="50_main-sub-spatial-alignment-simulator/" class="tool-card">
+            <h3>Main Sub Aligment Simulator</h3>
+            <p>วิเคราะห์ปรากฏการณ์ของเสียงซึ่งเกิดจากการจัดวางระหว่างลำโพง Subwoofer,Main PA และจุดยืนของผู้ฟัง </p>
+        </a>
+        <a href="51_mutual-coupling-low-mid-lobing/" class="tool-card">
+            <h3>Low-Mid Mutual Coupling Simulator</h3>
+            <p>วิเคราะห์ปรากฏการณ์ Mutual Coupling ของเสียงในย่าน Low-Mid</p>
+        </a>
+        <a href="05_dither-noise-shaping-simulator/" class="tool-card">
+            <h3>Dither & Noise Shaping Simulator</h3>
+            <p>จำลองและแสดงผลการเกิด Quantization Error, การชดเชยด้วย Dither, และการทำงานของ Noise Shaping แบบ Real-time</p>
+        </a>
+           <a href="Speaker-Boundary Interference Response (SBIR)/" class="tool-card">
+            <h3>Speaker-Boundary Interference Response (SBIR)</h3>
+            <p>จำลองและแสดงผลการแทรกสอดของคลื่นเสียง (Interference) ระหว่างเสียงตรง (Direct Sound) และเสียงสะท้อนจากกำแพง (Reflected Sound)</p>
+        </a>
+        </a>
+           <a href="09_system-damping-factor-df/" class="tool-card">
+            <h3>system damping factor</h3>
+            <p>การจำลองปรากฏการณ์ Damping Factor ในระบบ Audio System</p>
+        </a>
+         </a>
+           <a href="57_Phase Rotator vs Time-Shift/" class="tool-card">
+            <h3>Phase Rotator vs Time-Shift</h3>
+            <p>การจำลองรูปคลื่นสังเคราะห์" (Procedural Synthesis) เพื่อสะท้อนพฤติกรรมทางฟิสิกส์จากการใช้งาน Phase Rotator และ Time-Shift </p>
+        </a>
+        </a>
+           <a href="61_True Peak & ISP Simulator/" class="tool-card">
+            <h3>True Peak & ISP Simulator</h3>
+            <p>การจำลองปรากฏการณ์ Inter-Sample Peak (ISP)</p>
+        </a>
     </div>
-</div>
-    
-  </body>
-  
+
+</body>
 </html>
