@@ -1,0 +1,164 @@
+<div class="bz-shell">
+  <!-- Top Command Bar -->
+  <header class="bz-topbar">
+    <div class="bz-brand">
+      <div class="bz-logo" id="logoContainer" title="Breezound AudioLab">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="#16191F" stroke="#E51937" stroke-width="1.75"/>
+          <path d="M9 20H13L16.5 11.5L21 28.5L25 16L27.5 20H31" stroke="#E51937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9" cy="20" r="1.7" fill="#FFFFFF"/>
+          <circle cx="31" cy="20" r="1.7" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="bz-brand-meta">
+        <div class="bz-brand-name">BREEZOUND <span class="bz-pill">AUDIOLAB</span></div>
+        <div class="bz-brand-sub">Subwoofer Array Designer</div>
+      </div>
+    </div>
+
+    <!-- Segmented Topology Switcher -->
+    <nav class="bz-segment" id="modeTabs" role="tablist" aria-label="Array Topology">
+      <button class="bz-seg-btn active" data-mode="cardioid" type="button">Cardioid</button>
+      <button class="bz-seg-btn" data-mode="endfire" type="button">End-Fire</button>
+      <button class="bz-seg-btn" data-mode="arc" type="button">Electronic Arc</button>
+      <button class="bz-seg-btn" data-mode="broadside" type="button">Broadside</button>
+    </nav>
+
+    <!-- Actions -->
+    <div class="bz-actions">
+      <label class="bz-btn bz-btn-subtle" title="Upload Custom Logo">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Logo
+        <input type="file" id="logoUpload" accept="image/*" hidden>
+      </label>
+      <button id="exportPngBtn" class="bz-btn bz-btn-subtle" type="button" title="Save Heatmap PNG">PNG</button>
+      <button id="copyDspBtn" class="bz-btn bz-btn-accent" type="button">Copy DSP</button>
+    </div>
+  </header>
+
+  <!-- Main Studio Workspace -->
+  <div class="bz-workspace">
+    <!-- Left / Center: Full-bleed Acoustic Viewport -->
+    <section class="bz-viewport" id="viewport">
+      <canvas id="field"></canvas>
+
+      <!-- Floating Top-Left Telemetry HUD -->
+      <div class="bz-hud-top-left">
+        <div class="bz-hud-chip">
+          <span class="k">c</span>
+          <strong id="speedVal">347.8</strong><small>m/s</small>
+        </div>
+        <div class="bz-hud-chip">
+          <span class="k">λ</span>
+          <strong id="lambdaVal">5.52</strong><small>m</small>
+        </div>
+        <div class="bz-hud-chip">
+          <span class="k">λ/4</span>
+          <strong id="qLambdaVal">1.38</strong><small>m</small>
+        </div>
+        <div class="bz-hud-chip accent">
+          <span class="dot"></span>
+          <span class="k">F/B</span>
+          <strong id="fbVal">+0.0</strong><small>dB</small>
+        </div>
+      </div>
+
+      <!-- Floating Top-Right Probe HUD -->
+      <div class="bz-hud-top-right" id="probeReadout">
+        <span class="probe-muted">Move cursor to probe SPL</span>
+      </div>
+
+      <!-- Floating Right Vertical SPL Scale -->
+      <div class="bz-colorbar" aria-hidden="true">
+        <div class="bz-cb-labels">
+          <span>0</span>
+          <span>-6</span>
+          <span>-12</span>
+          <span>-18</span>
+          <span>-24</span>
+        </div>
+        <div class="bz-cb-strip"></div>
+        <div class="bz-cb-unit">dB</div>
+      </div>
+
+      <!-- Floating Bottom-Left Orientation Compass -->
+      <div class="bz-hud-bottom-left">
+        <span>AUDIENCE (+Y) ↑</span>
+        <span class="sep">•</span>
+        <span>STAGE (-Y) ↓</span>
+      </div>
+    </section>
+
+    <!-- Right: Precision Inspector Sidebar -->
+    <aside class="bz-inspector">
+      <div class="bz-section">
+        <div class="bz-sec-head">
+          <span>ACOUSTIC PARAMETERS</span>
+          <button id="snapQuarterBtn" class="bz-chip-btn" type="button">Snap d = λ/4</button>
+        </div>
+
+        <!-- Target Frequency -->
+        <div class="bz-control">
+          <div class="bz-ctrl-top">
+            <label for="freq">Target Frequency</label>
+            <div class="bz-readout"><span id="freqVal">63</span><small>Hz</small></div>
+          </div>
+          <input id="freq" class="bz-slider" type="range" min="30" max="120" step="1" value="63">
+          <div class="bz-presets" id="freqPresets">
+            <button type="button" data-f="40">40</button>
+            <button type="button" data-f="50">50</button>
+            <button type="button" data-f="63" class="active">63</button>
+            <button type="button" data-f="80">80</button>
+            <button type="button" data-f="100">100</button>
+          </div>
+        </div>
+
+        <!-- Spacing -->
+        <div class="bz-control">
+          <div class="bz-ctrl-top">
+            <label for="dist">Center Spacing (d)</label>
+            <div class="bz-readout"><span id="distVal">1.38</span><small>m</small></div>
+          </div>
+          <input id="dist" class="bz-slider" type="range" min="0.50" max="4.00" step="0.01" value="1.38">
+        </div>
+
+        <!-- Sub Count -->
+        <div class="bz-control" id="countGroup">
+          <div class="bz-ctrl-top">
+            <label for="count">Subwoofer Count</label>
+            <div class="bz-readout"><span id="countVal">4</span><small>ch</small></div>
+          </div>
+          <input id="count" class="bz-slider" type="range" min="2" max="8" step="1" value="4">
+        </div>
+
+        <!-- Arc Angle -->
+        <div class="bz-control" id="arcGroup" style="display:none;">
+          <div class="bz-ctrl-top">
+            <label for="arcAngle">Electronic Arc Angle</label>
+            <div class="bz-readout"><span id="arcVal">60</span><small>deg</small></div>
+          </div>
+          <input id="arcAngle" class="bz-slider" type="range" min="0" max="120" step="2" value="60">
+        </div>
+
+        <!-- Temperature -->
+        <div class="bz-control">
+          <div class="bz-ctrl-top">
+            <label for="temp">Ambient Temp</label>
+            <div class="bz-readout"><span id="tempVal">28</span><small>°C</small></div>
+          </div>
+          <input id="temp" class="bz-slider" type="range" min="15" max="42" step="1" value="28">
+        </div>
+      </div>
+
+      <!-- DSP Patch Matrix -->
+      <div class="bz-section bz-section-grow">
+        <div class="bz-sec-head">
+          <span>DSP DELAY &amp; POLARITY</span>
+          <span class="bz-sec-note" id="modeBadge">1F + 1R</span>
+        </div>
+
+        <div class="bz-dsp-list" id="dspList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
