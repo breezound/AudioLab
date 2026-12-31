@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BGM &amp; 100V Ceiling Grid Simulator | Breezound AudioLab</title>
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-panel: #121824;
+      --bg-card: #182132;
+      --bg-input: #0e1420;
+      --border: #263248;
+      --border-strong: #374866;
+      --text-main: #e8eef7;
+      --text-muted: #93a4be;
+      --text-dim: #647591;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent-cyan);
+      background: #1e2a40;
+    }
+
+    .title-block h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-weight: 600;
+    }
+
+    .title-block p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+
+    .btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-primary:hover {
+      background: rgba(34, 211, 238, 0.25);
+    }
+
+    /* Main Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+      padding: 18px 20px 32px;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+    }
+
+    /* Sidebar Form */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .field-grid.three-col {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field-grid .field {
+      margin-bottom: 0;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .text-input,
+    .select-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-family: var(--font-sans);
+      transition: border-color 0.15s;
+    }
+
+    .select-input {
+      font-family: var(--font-mono);
+    }
+
+    .text-input:focus,
+    .select-input:focus,
+    .num-wrap:focus-within {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .num-wrap {
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .num-wrap input[type="number"] {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 8px 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .num-wrap input[type="number"]::-webkit-outer-spin-button,
+    .num-wrap input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .unit-tag {
+      padding: 0 9px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 1px solid var(--border);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .chip:hover,
+    .chip.active {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+
+    .seg-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .grid-override {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .val-readout {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 13px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--accent-cyan);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Print Header (Visible on Print / Optional summary bar) */
+    .venue-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .venue-name-display {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .venue-meta-display {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Alert Banner */
+    .alert {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+
+    .alert.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.13);
+      color: #fecdd3;
+    }
+
+    .alert.show { display: block; }
+    .alert strong { color: var(--accent-amber); }
+    .alert.danger strong { color: var(--accent-rose); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kpi-value.cyan { color: var(--accent-cyan); }
+    .kpi-value.emerald { color: var(--accent-emerald); }
+    .kpi-value.amber { color: var(--accent-amber); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      font-family: var(--font-mono);
+    }
+
+    /* Canvas Containers */
+    .canvas-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .probe-bar {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-cyan);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #080c13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+
+    #topCanvas { height: 420px; cursor: crosshair; }
+    #sideCanvas { height: 210px; }
+
+    @media (max-width: 640px) {
+      #topCanvas { height: 320px; }
+      #sideCanvas { height: 185px; }
+    }
+
+    /* Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .color-scale {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .gradient-strip {
+      width: 140px;
+      height: 10px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #1d4ed8, #06b6d4, #10b981, #f59e0b, #ef4444);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Spec Table */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .spec-grid { grid-template-columns: 1fr; }
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .spec-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(38, 50, 72, 0.7);
+    }
+
+    .spec-table tr:last-child td { border-bottom: none; }
+
+    .spec-table td:first-child {
+      color: var(--text-muted);
+    }
+
+    .spec-table td:last-child {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .status-good { color: var(--accent-emerald) !important; }
+    .status-warn { color: var(--accent-amber) !important; }
+    .status-bad { color: var(--accent-rose) !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-emerald);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: #ffffff; color: #111827; }
+      .topbar .actions, .back-btn, .sidebar, .toast { display: none !important; }
+      .topbar { position: static; background: #fff; border-bottom: 2px solid #111; }
+      .badge { color: #0f172a; border-color: #0f172a; background: #f1f5f9; }
+      .layout { display: block; padding: 10px 0; }
+      .panel, .kpi-card, .canvas-card, .venue-banner {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+      }
+      .kpi-value, .kpi-value.cyan, .kpi-value.emerald, .kpi-value.amber,
+      .spec-table td:last-child, .venue-name-display { color: #0f172a !important; }
+      .kpi-label, .kpi-sub, .spec-table td:first-child, .venue-meta-display { color: #475569; }
+      .canvas-wrap { border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="back-btn" href="https://breezound.github.io/AudioLab/">← AudioLab</a>
+      <div class="title-block">
+        <h1>
+          BGM &amp; 100V Ceiling Grid Simulator
+          <span class="badge">BREEZOUND AUDIOLAB</span>
+        </h1>
+        <p>กรอกมิติหน้างานจริง คำนวณกริดลำโพงเพดาน, SPL Heatmap, ขนาดแอมป์ 100V และ Cable Loss</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnReset">Reset</button>
+      <button class="btn btn-primary" id="btnCopy">Copy Spec</button>
+      <button class="btn" id="btnPrint">Print / PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Input Form -->
+    <aside class="sidebar">
+
+      <!-- 1. Site & Room Dimensions -->
+      <section class="panel">
+        <div class="panel-title">1. ข้อมูลสถานที่และมิติหน้างานจริง</div>
+
+        <div class="field">
+          <label for="venueName">ชื่อร้าน / สถานที่หน้างาน</label>
+          <input type="text" id="venueName" class="text-input" placeholder="เช่น ร้านอาหารตัวอย่าง (30 โต๊ะ)" value="" />
+        </div>
+
+        <div class="field">
+          <label for="zoneName">ชื่อโซน</label>
+          <input type="text" id="zoneName" class="text-input" placeholder="เช่น Zone 1 - Main Dining (Indoor)" value="Zone 1 - Main Dining" />
+        </div>
+
+        <div class="field-grid three-col" style="margin-top:10px;">
+          <div class="field">
+            <label for="roomW">กว้าง (W)</label>
+            <div class="num-wrap">
+              <input type="number" id="roomW" inputmode="decimal" step="0.05" min="1" max="150" value="10" />
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="roomL">ยาว (L)</label>
+            <div class="num-wrap">
+              <input type="number" id="roomL" inputmode="decimal" step="0.05" min="1" max="150" value="15" />
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="roomH">สูงฝ้า (H)</label>
+            <div class="num-wrap">
+              <input type="number" id="roomH" inputmode="decimal" step="0.05" min="1.5" max="20" value="3.2" />
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="earH">ระดับหูผู้ฟัง (H_ear)</label>
+          <div class="num-wrap">
+            <input type="number" id="earH" inputmode="decimal" step="0.05" min="0.5" max="3" value="1.2" />
+            <span class="unit-tag">m</span>
+          </div>
+          <div class="chip-row" id="earPresets">
+            <button type="button" class="chip active" data-ear="1.2">นั่งทาน (1.2 m)</button>
+            <button type="button" class="chip" data-ear="1.35">บาร์สูง (1.35 m)</button>
+            <button type="button" class="chip" data-ear="1.6">ยืนเดิน (1.6 m)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Speaker & Coverage -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>2. สเปกลำโพงและการวางกริด</span>
+          <button type="button" class="btn" id="btnAutoGrid" style="padding:3px 8px;font-size:11px;">Auto Grid</button>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="angle">มุมกระจายเสียง (&theta; @ -6dB)</label>
+            <div class="num-wrap">
+              <input type="number" id="angle" inputmode="decimal" step="1" min="30" max="165" value="100" />
+              <span class="unit-tag">deg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="sens">Sensitivity (1W/1m)</label>
+            <div class="num-wrap">
+              <input type="number" id="sens" inputmode="decimal" step="0.5" min="70" max="110" value="88" />
+              <span class="unit-tag">dB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:10px;">
+          <div class="field">
+            <label for="tap">กำลัง Tap 100V ต่อดอก</label>
+            <div class="num-wrap">
+              <input type="number" id="tap" inputmode="decimal" step="0.5" min="1" max="200" value="15" />
+              <span class="unit-tag">W</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="crest">Crest Factor เพลง</label>
+            <div class="num-wrap">
+              <input type="number" id="crest" inputmode="decimal" step="1" min="6" max="24" value="15" />
+              <span class="unit-tag">dB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chip-row" id="tapPresets" style="margin-bottom:10px;">
+          <button type="button" class="chip" data-tap="3.75">3.75W</button>
+          <button type="button" class="chip" data-tap="7.5">7.5W</button>
+          <button type="button" class="chip active" data-tap="15">15W</button>
+          <button type="button" class="chip" data-tap="30">30W</button>
+          <button type="button" class="chip" data-tap="60">60W</button>
+        </div>
+
+        <div class="field">
+          <label>รูปแบบระยะห่าง (Spacing Rule)</label>
+          <div class="segmented">
+            <button type="button" class="seg-btn" data-mode="edge">Edge (D)</button>
+            <button type="button" class="seg-btn active" data-mode="min">Min (0.71D)</button>
+            <button type="button" class="seg-btn" data-mode="full">Full (0.5D)</button>
+          </div>
+        </div>
+
+        <div class="grid-override">
+          <div style="font-size:12px;color:var(--text-muted);">ปรับกริดเอง:</div>
+          <div class="stepper">
+            <span style="font-size:11px;color:var(--text-dim);">แถว(W)</span>
+            <button type="button" class="step-btn" id="rowMinus">-</button>
+            <span class="val-readout" id="valRows">3</span>
+            <button type="button" class="step-btn" id="rowPlus">+</button>
+          </div>
+          <div class="stepper">
+            <span style="font-size:11px;color:var(--text-dim);">คอลัมน์(L)</span>
+            <button type="button" class="step-btn" id="colMinus">-</button>
+            <span class="val-readout" id="valCols">4</span>
+            <button type="button" class="step-btn" id="colPlus">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Amp & Cable -->
+      <section class="panel">
+        <div class="panel-title">3. โซนเสริม แอมป์ และสายลำโพง (100V)</div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="extraW">โหลดโซนเสริม (ห้องน้ำ/อื่นๆ)</label>
+            <div class="num-wrap">
+              <input type="number" id="extraW" inputmode="decimal" step="1" min="0" max="5000" value="30" />
+              <span class="unit-tag">W</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="headroom">เผื่อกำลังแอมป์</label>
+            <div class="num-wrap">
+              <input type="number" id="headroom" inputmode="decimal" step="5" min="0" max="100" value="25" />
+              <span class="unit-tag">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:10px;">
+          <div class="field">
+            <label for="cableL">ระยะสายจริงไกลสุด</label>
+            <div class="num-wrap">
+              <input type="number" id="cableL" inputmode="decimal" step="1" min="1" max="500" value="50" />
+              <span class="unit-tag">m</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cableA">ขนาดสายทองแดง</label>
+            <select id="cableA" class="select-input">
+              <option value="0.5">0.5 sq.mm</option>
+              <option value="0.75">0.75 sq.mm</option>
+              <option value="1.0">1.0 sq.mm</option>
+              <option value="1.5" selected>1.5 sq.mm</option>
+              <option value="2.0">2.0 sq.mm</option>
+              <option value="2.5">2.5 sq.mm</option>
+              <option value="4.0">4.0 sq.mm</option>
+              <option value="6.0">6.0 sq.mm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-label"><input type="checkbox" id="chkHeat" checked /> SPL Heatmap</label>
+          <label class="toggle-label"><input type="checkbox" id="chkCircle" checked /> วง -6 dB</label>
+          <label class="toggle-label"><input type="checkbox" id="chkDim" checked /> ระยะห่าง</label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Workspace -->
+    <section class="workspace">
+      <div class="venue-banner">
+        <div class="venue-name-display" id="bannerVenue">สถานที่: (ยังไม่ระบุชื่อร้าน) — Zone 1 - Main Dining</div>
+        <div class="venue-meta-display" id="bannerMeta">10.00 × 15.00 × 3.20 m | 150.0 m²</div>
+      </div>
+
+      <div class="alert danger" id="dhAlert">
+        <strong>ค่าความสูงไม่ถูกต้อง:</strong> ความสูงเพดาน (H) ต้องมากกว่าระดับหูผู้ฟัง (H_ear) อย่างน้อย 0.3 ม. กรุณาตรวจสอบตัวเลขที่กรอก
+      </div>
+
+      <div class="alert" id="heightAlert">
+        <strong>คำเตือนความสูงฝ้า (&gt; 4.5 ม.):</strong> เพดานสูงเกินระยะที่เหมาะสมของลำโพงเพดาน เสียงจะตกกระทบช้าและเกิดเสียงสะท้อนสูง แนะนำพิจารณาเปลี่ยนเป็น <strong>ลำโพงติดผนัง (Surface-mount 5"–8")</strong> ยิงก้มลงโต๊ะ หรือใช้ลำโพงแขวน Pendant แทน
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">จำนวนลำโพงโซนหลัก</div>
+          <div class="kpi-value cyan" id="kpiCount">12 ดอก</div>
+          <div class="kpi-sub" id="kpiGridSub">3 แถว × 4 คอลัมน์ (12.5 m²/ดอก)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ความดังเฉลี่ยใช้งาน (Avg SPL)</div>
+          <div class="kpi-value emerald" id="kpiAvgSpl">77.4 dB</div>
+          <div class="kpi-sub" id="kpiMaxSplSub">Max ~92.4 dB | ต่าง ±1.6 dB</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ขนาดแอมป์ 100V แนะนำ</div>
+          <div class="kpi-value amber" id="kpiAmp">360 W</div>
+          <div class="kpi-sub" id="kpiLoadSub">โหลดรวม 210 W (ขั้นต่ำ 263 W)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">การสูญเสียในสาย (Cable Loss)</div>
+          <div class="kpi-value" id="kpiLoss">2.0%</div>
+          <div class="kpi-sub" id="kpiDropSub">-0.18 dB | Z = 55.6 Ω</div>
+        </div>
+      </div>
+
+      <!-- Top View Canvas -->
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <h2>Top-View Ceiling Grid &amp; SPL Map (แตะหรือชี้บนผังเพื่อวัดค่า SPL)</h2>
+          <div class="probe-bar" id="probeText">Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="topCanvas"></canvas>
+        </div>
+        <div class="legend-bar">
+          <div>● ตำแหน่งลำโพง &nbsp;|&nbsp; ◯ วงคลุม -6 dB ที่ระดับหู &nbsp;|&nbsp; ระยะเว้นผนัง = ครึ่งหนึ่งของระยะห่าง (S/2)</div>
+          <div class="color-scale">
+            <span id="scaleMin">84 dB</span>
+            <div class="gradient-strip"></div>
+            <span id="scaleMax">96 dB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side View Canvas -->
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <h2>Side-View Cross-Section (ภาพตัดขวางตามแนวยาวห้อง L)</h2>
+          <div class="probe-bar" id="sideMeta">Δh = 2.00 m | D = 4.77 m</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="sideCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Detailed Engineering Readout -->
+      <div class="spec-grid">
+        <div class="panel">
+          <div class="panel-title">สรุปเรขาคณิตและระยะติดตั้ง (Coverage &amp; Layout)</div>
+          <table class="spec-table">
+            <tr><td>พื้นที่ / ปริมาตรห้อง</td><td id="spArea">—</td></tr>
+            <tr><td>ระยะดิ่งถึงระดับหู (&Delta;h)</td><td id="spDh">—</td></tr>
+            <tr><td>เส้นผ่านศูนย์กลางวงคลุม (D @ -6 dB)</td><td id="spD">—</td></tr>
+            <tr><td>ระยะห่างตามสูตร (S_target)</td><td id="spStarget">—</td></tr>
+            <tr><td>ระยะติดตั้งจริง (Sx × Sy)</td><td id="spSactual">—</td></tr>
+            <tr><td>ระยะห่างจากผนัง (Wx × Wy)</td><td id="spWall">—</td></tr>
+            <tr><td>Max SPL ใต้ดอก / จุดกึ่งกลาง (รวมดอกข้าง)</td><td id="spSplRange">—</td></tr>
+            <tr><td>ความสม่ำเสมอทั่วห้อง (Uniformity)</td><td id="spUniform">—</td></tr>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">สรุปแอมป์ 100V และสายลำโพง (Electrical &amp; DSP)</div>
+          <table class="spec-table">
+            <tr><td>โหลดโซนหลัก (Zone 1)</td><td id="spLoadZ1">—</td></tr>
+            <tr><td>โหลดรวมทั้งหมด (รวมโซนเสริม)</td><td id="spLoadAll">—</td></tr>
+            <tr><td>แอมป์ Zone 1 ขั้นต่ำ / รุ่นมาตรฐานแนะนำ</td><td id="spAmpZ1">—</td></tr>
+            <tr><td>แอมป์รวมโซน ขั้นต่ำ / รุ่นมาตรฐานแนะนำ</td><td id="spAmpAll">—</td></tr>
+            <tr><td>อิมพีแดนซ์โหลด Zone 1 (@ 100V)</td><td id="spZload">—</td></tr>
+            <tr><td>ความต้านทานสายไป-กลับ (R_line)</td><td id="spRline">—</td></tr>
+            <tr><td>กำลังสูญเสียในสาย / แรงดันตก</td><td id="spLossDetail">—</td></tr>
+            <tr><td>คำแนะนำ HPF ใน DSP</td><td>60–80 Hz (กันหม้อแปลงอิ่มตัว)</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">คัดลอก Spec เรียบร้อยแล้ว</div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      const state = {
+        venueName: '',
+        zoneName: 'Zone 1 - Main Dining',
+        roomW: 10.0,
+        roomL: 15.0,
+        roomH: 3.2,
+        earH: 1.2,
+        angle: 100,
+        mode: 'min', // 'edge' | 'min' | 'full'
+        manualGrid: false,
+        rows: 3, // along W
+        cols: 4, // along L
+        sens: 88.0,
+        tap: 15,
+        crest: 15,
+        extraW: 30,
+        headroom: 25,
+        cableL: 50,
+        cableA: 1.5,
+        showHeat: true,
+        showCircle: true,
+        showDim: true,
+        probe: null
+      };
+
+      const STD_AMPS = [60, 120, 180, 240, 360, 480, 600, 720, 1000, 1200, 1500, 2000, 2500, 3000];
+      const RHO_CU = 0.0172; // ohm * mm^2 / m at 20C
+      const MAX_GRID_DIM = 30;
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function pickStdAmp(minW) {
+        for (const w of STD_AMPS) {
+          if (w >= minW) return w;
+        }
+        return Math.ceil(minW / 500) * 500;
+      }
+
+      // Incoherent SPL at (x, y) in meters; x along L, y along W
+      function calcPointSPL(x, y, speakers, dh, halfAngleDeg, basePowerDb) {
+        let energy = 0;
+        for (let i = 0; i < speakers.length; i++) {
+          const sp = speakers[i];
+          const dx = x - sp.x;
+          const dy = y - sp.y;
+          const r = Math.hypot(dx, dy);
+          const d = Math.hypot(r, dh);
+          const beta = Math.atan2(r, dh) * (180 / Math.PI);
+          const ratio = beta / halfAngleDeg;
+          const offAxisAtten = Math.min(18, 6 * ratio * ratio);
+          const spl = state.sens + basePowerDb - 20 * Math.log10(Math.max(0.25, d)) - offAxisAtten;
+          energy += Math.pow(10, spl / 10);
+        }
+        return 10 * Math.log10(Math.max(1e-12, energy));
+      }
+
+      function computeModel() {
+        const W = clamp(state.roomW, 0.5, 150);
+        const L = clamp(state.roomL, 0.5, 150);
+        const H = clamp(state.roomH, 0.5, 30);
+        const ear = clamp(state.earH, 0.2, 5);
+        const rawDh = H - ear;
+        const dhInvalid = rawDh < 0.3;
+        const dh = Math.max(0.3, rawDh);
+
+        const angle = clamp(state.angle, 20, 170);
+        const halfAngleDeg = angle / 2;
+        const halfAngleRad = halfAngleDeg * (Math.PI / 180);
+        const D = 2 * dh * Math.tan(halfAngleRad);
+
+        let factor = 1 / Math.SQRT2;
+        if (state.mode === 'edge') factor = 1.0;
+        else if (state.mode === 'full') factor = 0.5;
+
+        const sTarget = Math.max(0.4, D * factor);
+
+        if (!state.manualGrid) {
+          state.rows = clamp(Math.round(W / sTarget), 1, MAX_GRID_DIM);
+          state.cols = clamp(Math.round(L / sTarget), 1, MAX_GRID_DIM);
+        }
+
+        const sy = W / state.rows;
+        const sx = L / state.cols;
+        const wy = sy / 2;
+        const wx = sx / 2;
+
+        const speakers = [];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            speakers.push({
+              x: (c + 0.5) * sx,
+              y: (r + 0.5) * sy
+            });
+          }
+        }
+
+        const count = speakers.length;
+        const area = W * L;
+        const volume = area * H;
+        const tap = Math.max(0.5, state.tap);
+        const basePowerDb = 10 * Math.log10(tap);
+
+        const marginX = Math.min(0.4, L * 0.08);
+        const marginY = Math.min(0.4, W * 0.08);
+        const stepsX = 32;
+        const stepsY = 22;
+        let minSpl = Infinity;
+        let maxSpl = -Infinity;
+        let sumSpl = 0;
+        let nSamples = 0;
+
+        for (let ix = 0; ix <= stepsX; ix++) {
+          const px = marginX + ((L - 2 * marginX) * ix) / stepsX;
+          for (let iy = 0; iy <= stepsY; iy++) {
+            const py = marginY + ((W - 2 * marginY) * iy) / stepsY;
+            const val = calcPointSPL(px, py, speakers, dh, halfAngleDeg, basePowerDb);
+            if (val < minSpl) minSpl = val;
+            if (val > maxSpl) maxSpl = val;
+            sumSpl += val;
+            nSamples++;
+          }
+        }
+
+        const meanMaxSpl = sumSpl / nSamples;
+        const meanAvgSpl = meanMaxSpl - state.crest;
+        const spreadHalf = (maxSpl - minSpl) / 2;
+
+        const underSpl = calcPointSPL(speakers[0].x, speakers[0].y, speakers, dh, halfAngleDeg, basePowerDb);
+        const midX = state.cols > 1 ? sx : L / 2;
+        const midY = state.rows > 1 ? sy : W / 2;
+        const midSpl = calcPointSPL(midX, midY, speakers, dh, halfAngleDeg, basePowerDb);
+
+        const loadZ1 = count * tap;
+        const extraW = Math.max(0, state.extraW);
+        const loadAll = loadZ1 + extraW;
+        const hrMult = 1 + Math.max(0, state.headroom) / 100;
+        const minAmpZ1 = loadZ1 * hrMult;
+        const minAmpAll = loadAll * hrMult;
+        const stdAmpZ1 = pickStdAmp(minAmpZ1);
+        const stdAmpAll = pickStdAmp(minAmpAll);
+
+        const zLoad = (100 * 100) / Math.max(1, loadZ1);
+        const cableL = Math.max(0.5, state.cableL);
+        const rLine = (2 * RHO_CU * cableL) / Math.max(0.25, state.cableA);
+        const lossPct = (rLine / (zLoad + rLine)) * 100;
+        const dbDrop = 20 * Math.log10(zLoad / (zLoad + rLine));
+
+        return {
+          W, L, H, ear, dh, dhInvalid, angle, D, sTarget,
+          sx, sy, wx, wy,
+          speakers, count, area, volume,
+          tap, extraW, cableL, basePowerDb, halfAngleDeg,
+          minSpl, maxSpl, meanMaxSpl, meanAvgSpl, spreadHalf,
+          underSpl, midSpl,
+          loadZ1, loadAll, minAmpZ1, minAmpAll, stdAmpZ1, stdAmpAll,
+          zLoad, rLine, lossPct, dbDrop
+        };
+      }
+
+      function splToRGB(val, minV, maxV) {
+        const t = Math.max(0, Math.min(1, (val - minV) / Math.max(0.5, maxV - minV)));
+        const stops = [
+          [29, 78, 216],
+          [6, 182, 212],
+          [16, 185, 129],
+          [245, 158, 11],
+          [239, 68, 68]
+        ];
+        const scaled = t * (stops.length - 1);
+        const idx = Math.min(stops.length - 2, Math.floor(scaled));
+        const frac = scaled - idx;
+        const c0 = stops[idx];
+        const c1 = stops[idx + 1];
+        return [
+          Math.round(c0[0] + (c1[0] - c0[0]) * frac),
+          Math.round(c0[1] + (c1[1] - c0[1]) * frac),
+          Math.round(c0[2] + (c1[2] - c0[2]) * frac)
+        ];
+      }
+
+      let topGeom = { ox: 0, oy: 0, rw: 1, rh: 1, scale: 1 };
+
+      function drawTopCanvas(m) {
+        const canvas = $('topCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.fillStyle = '#080c13';
+        ctx.fillRect(0, 0, W, H);
+
+        const padL = 52, padR = 26, padT = 32, padB = 38;
+        const availW = Math.max(60, W - padL - padR);
+        const availH = Math.max(60, H - padT - padB);
+        const scale = Math.min(availW / m.L, availH / m.W);
+        const rw = m.L * scale;
+        const rh = m.W * scale;
+        const ox = padL + (availW - rw) / 2;
+        const oy = padT + (availH - rh) / 2;
+
+        topGeom = { ox, oy, rw, rh, scale };
+
+        const scaleMin = Math.floor(m.meanMaxSpl - 6);
+        const scaleMax = scaleMin + 12;
+        $('scaleMin').textContent = `${scaleMin} dB`;
+        $('scaleMax').textContent = `${scaleMax} dB`;
+
+        if (state.showHeat) {
+          const gridW = m.count > 120 ? 75 : 115;
+          const gridH = clamp(Math.round(gridW * (m.W / m.L)), 28, 115);
+          const off = document.createElement('canvas');
+          off.width = gridW;
+          off.height = gridH;
+          const octx = off.getContext('2d');
+          const img = octx.createImageData(gridW, gridH);
+          const data = img.data;
+
+          for (let py = 0; py < gridH; py++) {
+            const my = ((py + 0.5) / gridH) * m.W;
+            for (let px = 0; px < gridW; px++) {
+              const mx = ((px + 0.5) / gridW) * m.L;
+              const spl = calcPointSPL(mx, my, m.speakers, m.dh, m.halfAngleDeg, m.basePowerDb);
+              const [r, g, b] = splToRGB(spl, scaleMin, scaleMax);
+              const idx = (py * gridW + px) * 4;
+              data[idx] = r;
+              data[idx + 1] = g;
+              data[idx + 2] = b;
+              data[idx + 3] = 150;
+            }
+          }
+          octx.putImageData(img, 0, 0);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(off, ox, oy, rw, rh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#0f1726';
+          ctx.fillRect(ox, oy, rw, rh);
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ox, oy, rw, rh);
+        ctx.clip();
+
+        // Adaptive background grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = 1;
+        const maxDim = Math.max(m.L, m.W);
+        const stepM = maxDim > 60 ? 5 : maxDim > 25 ? 2 : 1;
+        for (let gx = stepM; gx < m.L; gx += stepM) {
+          const x = ox + gx * scale;
+          ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + rh); ctx.stroke();
+        }
+        for (let gy = stepM; gy < m.W; gy += stepM) {
+          const y = oy + gy * scale;
+          ctx.beginPath(); ctx.moveTo(ox, y); ctx.lineTo(ox + rw, y); ctx.stroke();
+        }
+
+        // Coverage circles (-6 dB)
+        if (state.showCircle) {
+          const radPx = (m.D / 2) * scale;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([5, 4]);
+          for (const sp of m.speakers) {
+            ctx.beginPath();
+            ctx.arc(ox + sp.x * scale, oy + sp.y * scale, radPx, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+
+        // Dimension guides
+        if (state.showDim && m.speakers.length > 0) {
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.9)';
+          ctx.lineWidth = 1.5;
+
+          const s0 = m.speakers[0];
+          const x0 = ox + s0.x * scale;
+          const y0 = oy + s0.y * scale;
+
+          ctx.beginPath();
+          ctx.moveTo(ox, y0);
+          ctx.lineTo(x0, y0);
+          ctx.stroke();
+          drawBadgeText(ctx, `${m.wx.toFixed(2)}m`, (ox + x0) / 2, y0 - 11);
+
+          if (state.cols > 1) {
+            const sRight = m.speakers[1];
+            const xr = ox + sRight.x * scale;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(xr, y0);
+            ctx.stroke();
+            drawBadgeText(ctx, `Sx=${m.sx.toFixed(2)}m`, (x0 + xr) / 2, y0 - 11);
+          }
+
+          if (state.rows > 1) {
+            const sDown = m.speakers[state.cols];
+            const yd = oy + sDown.y * scale;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x0, yd);
+            ctx.stroke();
+            drawBadgeText(ctx, `Sy=${m.sy.toFixed(2)}m`, x0 + 38, (y0 + yd) / 2);
+          }
+        }
+
+        // Speaker markers
+        const dotR = m.count > 60 ? 5 : 7.5;
+        for (const sp of m.speakers) {
+          const sxp = ox + sp.x * scale;
+          const syp = oy + sp.y * scale;
+
+          ctx.beginPath();
+          ctx.arc(sxp, syp, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = '#0b0f17';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sxp, syp, Math.max(1.8, dotR / 3), 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+
+        // Probe crosshair
+        if (state.probe && state.probe.x <= m.L && state.probe.y <= m.W) {
+          const px = ox + state.probe.x * scale;
+          const py = oy + state.probe.y * scale;
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(px, oy); ctx.lineTo(px, oy + rh); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox, py); ctx.lineTo(ox + rw, py); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // Border & Axis Labels
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ox, oy, rw, rh);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ความยาวห้อง L = ${m.L.toFixed(2)} m (${state.cols} คอลัมน์)`, ox + rw / 2, oy + rh + 24);
+
+        ctx.save();
+        ctx.translate(ox - 26, oy + rh / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(`กว้าง W = ${m.W.toFixed(2)} m (${state.rows} แถว)`, 0, 0);
+        ctx.restore();
+      }
+
+      function drawBadgeText(ctx, text, x, y) {
+        ctx.save();
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        const tw = ctx.measureText(text).width + 8;
+        ctx.fillStyle = 'rgba(11, 15, 23, 0.88)';
+        ctx.fillRect(x - tw / 2, y - 9, tw, 15);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - tw / 2, y - 9, tw, 15);
+        ctx.fillStyle = '#e8eef7';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y - 1);
+        ctx.restore();
+      }
+
+      function drawSideCanvas(m) {
+        const canvas = $('sideCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.fillStyle = '#080c13';
+        ctx.fillRect(0, 0, W, H);
+
+        const padL = 54, padR = 24, padT = 22, padB = 30;
+        const availW = Math.max(60, W - padL - padR);
+        const availH = Math.max(40, H - padT - padB);
+
+        const scaleX = availW / m.L;
+        const maxHView = Math.max(4.0, m.H + 0.5);
+        const scaleY = availH / maxHView;
+
+        const floorY = padT + availH;
+        const ceilY = floorY - m.H * scaleY;
+        const earY = floorY - m.ear * scaleY;
+
+        ctx.fillStyle = '#0e1624';
+        ctx.fillRect(padL, ceilY, availW, floorY - ceilY);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, ceilY, availW, floorY - ceilY);
+        ctx.clip();
+
+        const halfSpreadFloor = m.H * Math.tan((m.angle / 2) * Math.PI / 180);
+        for (let c = 0; c < state.cols; c++) {
+          const sxm = (c + 0.5) * m.sx;
+          const cx = padL + sxm * scaleX;
+          const leftX = padL + (sxm - halfSpreadFloor) * scaleX;
+          const rightX = padL + (sxm + halfSpreadFloor) * scaleX;
+
+          const grad = ctx.createLinearGradient(cx, ceilY, cx, floorY);
+          grad.addColorStop(0, 'rgba(34, 211, 238, 0.24)');
+          grad.addColorStop(1, 'rgba(34, 211, 238, 0.04)');
+
+          ctx.beginPath();
+          ctx.moveTo(cx, ceilY);
+          ctx.lineTo(rightX, floorY);
+          ctx.lineTo(leftX, floorY);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, ceilY); ctx.lineTo(leftX, floorY);
+          ctx.moveTo(cx, ceilY); ctx.lineTo(rightX, floorY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, earY);
+        ctx.lineTo(padL + availW, earY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.restore();
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(padL, ceilY, availW, floorY - ceilY);
+
+        for (let c = 0; c < state.cols; c++) {
+          const cx = padL + ((c + 0.5) * m.sx) * scaleX;
+          ctx.fillStyle = '#22d3ee';
+          ctx.fillRect(cx - 6, ceilY - 2, 12, 5);
+        }
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${m.H.toFixed(2)}m`, padL - 8, ceilY + 4);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillText(`${m.ear.toFixed(2)}m`, padL - 8, earY + 4);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('0.00m', padL - 8, floorY + 4);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillText(`ระดับหู (${m.ear.toFixed(2)} m)`, padL + 8, earY - 5);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`แนวยาวห้อง L = ${m.L.toFixed(2)} m | ระยะห่างระหว่างดอก Sx = ${m.sx.toFixed(2)} m`, padL + availW / 2, floorY + 20);
+      }
+
+      function syncPresetChips() {
+        document.querySelectorAll('#earPresets .chip').forEach((c) => {
+          c.classList.toggle('active', Math.abs(parseFloat(c.dataset.ear) - state.earH) < 0.01);
+        });
+        document.querySelectorAll('#tapPresets .chip').forEach((c) => {
+          c.classList.toggle('active', Math.abs(parseFloat(c.dataset.tap) - state.tap) < 0.01);
+        });
+      }
+
+      function updateUI() {
+        const m = computeModel();
+
+        // Venue Banner
+        const vName = state.venueName.trim() || '(ยังไม่ระบุชื่อร้าน)';
+        const zName = state.zoneName.trim() || 'Main Zone';
+        $('bannerVenue').textContent = `สถานที่: ${vName} — ${zName}`;
+        $('bannerMeta').textContent = `${m.W.toFixed(2)} × ${m.L.toFixed(2)} × ${m.H.toFixed(2)} m | ${m.area.toFixed(1)} m²`;
+
+        $('valRows').textContent = state.rows;
+        $('valCols').textContent = state.cols;
+        syncPresetChips();
+
+        // Alerts
+        $('dhAlert').classList.toggle('show', m.dhInvalid);
+        $('heightAlert').classList.toggle('show', !m.dhInvalid && m.H > 4.5);
+
+        // KPI Cards
+        $('kpiCount').textContent = `${m.count} ดอก`;
+        $('kpiGridSub').textContent = `${state.rows} แถว × ${state.cols} คอลัมน์ (${(m.area / m.count).toFixed(1)} m²/ดอก)`;
+
+        $('kpiAvgSpl').textContent = `${m.meanAvgSpl.toFixed(1)} dB`;
+        $('kpiMaxSplSub').textContent = `Max ~${m.meanMaxSpl.toFixed(1)} dB | ต่าง ±${m.spreadHalf.toFixed(1)} dB`;
+
+        $('kpiAmp').textContent = `${m.stdAmpAll} W`;
+        $('kpiLoadSub').textContent = `โหลดรวม ${m.loadAll.toFixed(0)} W (ขั้นต่ำ ${Math.ceil(m.minAmpAll)} W)`;
+
+        const lossEl = $('kpiLoss');
+        lossEl.textContent = `${m.lossPct.toFixed(2)}%`;
+        lossEl.className = 'kpi-value ' + (m.lossPct <= 5 ? 'emerald' : m.lossPct <= 10 ? 'amber' : 'status-bad');
+        $('kpiDropSub').textContent = `${m.dbDrop.toFixed(2)} dB | Z = ${m.zLoad.toFixed(1)} Ω`;
+
+        $('sideMeta').textContent = `Δh = ${m.dh.toFixed(2)} m | D = ${m.D.toFixed(2)} m`;
+
+        // Spec Table Left
+        $('spArea').textContent = `${m.area.toFixed(1)} m² / ${m.volume.toFixed(0)} m³`;
+        $('spDh').textContent = `${m.dh.toFixed(2)} m`;
+        $('spD').textContent = `${m.D.toFixed(2)} m`;
+        $('spStarget').textContent = `${m.sTarget.toFixed(2)} m`;
+        $('spSactual').textContent = `${m.sx.toFixed(2)} × ${m.sy.toFixed(2)} m`;
+        $('spWall').textContent = `${m.wx.toFixed(2)} × ${m.wy.toFixed(2)} m`;
+        $('spSplRange').textContent = `${m.underSpl.toFixed(1)} / ${m.midSpl.toFixed(1)} dB`;
+
+        const uniEl = $('spUniform');
+        uniEl.textContent = `±${m.spreadHalf.toFixed(1)} dB (${m.minSpl.toFixed(1)}–${m.maxSpl.toFixed(1)})`;
+        uniEl.className = m.spreadHalf <= 2.5 ? 'status-good' : m.spreadHalf <= 4.0 ? 'status-warn' : 'status-bad';
+
+        // Spec Table Right
+        $('spLoadZ1').textContent = `${m.loadZ1.toFixed(1)} W (${m.count} × ${m.tap}W)`;
+        $('spLoadAll').textContent = `${m.loadAll.toFixed(1)} W (+โซนเสริม ${m.extraW}W)`;
+        $('spAmpZ1').textContent = `${Math.ceil(m.minAmpZ1)} W / ${m.stdAmpZ1} W`;
+        $('spAmpAll').textContent = `${Math.ceil(m.minAmpAll)} W / ${m.stdAmpAll} W`;
+        $('spZload').textContent = `${m.zLoad.toFixed(1)} Ω`;
+        $('spRline').textContent = `${m.rLine.toFixed(2)} Ω (${m.cableL}m @ ${state.cableA}mm²)`;
+
+        const ldEl = $('spLossDetail');
+        ldEl.textContent = `${m.lossPct.toFixed(2)}% (${m.dbDrop.toFixed(2)} dB)`;
+        ldEl.className = m.lossPct <= 5 ? 'status-good' : m.lossPct <= 10 ? 'status-warn' : 'status-bad';
+
+        // Probe
+        if (state.probe && state.probe.x <= m.L && state.probe.y <= m.W) {
+          const pMax = calcPointSPL(state.probe.x, state.probe.y, m.speakers, m.dh, m.halfAngleDeg, m.basePowerDb);
+          const pAvg = pMax - state.crest;
+          $('probeText').textContent = `Probe (X:${state.probe.x.toFixed(2)}m, Y:${state.probe.y.toFixed(2)}m) → Max ${pMax.toFixed(1)} dB | Avg ${pAvg.toFixed(1)} dB`;
+        }
+
+        drawTopCanvas(m);
+        drawSideCanvas(m);
+        return m;
+      }
+
+      // Text inputs
+      $('venueName').addEventListener('input', (e) => { state.venueName = e.target.value; updateUI(); });
+      $('zoneName').addEventListener('input', (e) => { state.zoneName = e.target.value; updateUI(); });
+
+      // Numeric inputs with safe parsing while typing
+      const numBindings = [
+        ['roomW', 'roomW', 0.5, 150, true],
+        ['roomL', 'roomL', 0.5, 150, true],
+        ['roomH', 'roomH', 0.5, 30, true],
+        ['earH', 'earH', 0.2, 5, true],
+        ['angle', 'angle', 20, 170, true],
+        ['sens', 'sens', 60, 115, false],
+        ['tap', 'tap', 0.5, 500, false],
+        ['crest', 'crest', 3, 30, false],
+        ['extraW', 'extraW', 0, 10000, false],
+        ['headroom', 'headroom', 0, 100, false],
+        ['cableL', 'cableL', 0.5, 1000, false]
+      ];
+
+      numBindings.forEach(([id, key, minV, maxV, resetAuto]) => {
+        const el = $(id);
+        el.addEventListener('input', () => {
+          const v = parseFloat(el.value);
+          if (!Number.isFinite(v) || v < minV) return;
+          state[key] = Math.min(maxV, v);
+          if (resetAuto) state.manualGrid = false;
+          updateUI();
+        });
+        el.addEventListener('blur', () => {
+          const v = parseFloat(el.value);
+          if (!Number.isFinite(v) || v < minV) {
+            el.value = state[key];
+          } else if (v > maxV) {
+            state[key] = maxV;
+            el.value = maxV;
+            updateUI();
+          }
+        });
+      });
+
+      $('cableA').addEventListener('change', (e) => {
+        state.cableA = parseFloat(e.target.value);
+        updateUI();
+      });
+
+      // Ear preset chips
+      document.querySelectorAll('#earPresets .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.earH = parseFloat(btn.dataset.ear);
+          $('earH').value = state.earH;
+          state.manualGrid = false;
+          updateUI();
+        });
+      });
+
+      // Tap preset chips
+      document.querySelectorAll('#tapPresets .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tap = parseFloat(btn.dataset.tap);
+          $('tap').value = state.tap;
+          updateUI();
+        });
+      });
+
+      // Spacing mode segmented buttons
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mode]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.mode = btn.dataset.mode;
+          state.manualGrid = false;
+          updateUI();
+        });
+      });
+
+      // Manual grid steppers
+      $('rowMinus').addEventListener('click', () => {
+        state.manualGrid = true;
+        state.rows = Math.max(1, state.rows - 1);
+        updateUI();
+      });
+      $('rowPlus').addEventListener('click', () => {
+        state.manualGrid = true;
+        state.rows = Math.min(MAX_GRID_DIM, state.rows + 1);
+        updateUI();
+      });
+      $('colMinus').addEventListener('click', () => {
+        state.manualGrid = true;
+        state.cols = Math.max(1, state.cols - 1);
+        updateUI();
+      });
+      $('colPlus').addEventListener('click', () => {
+        state.manualGrid = true;
+        state.cols = Math.min(MAX_GRID_DIM, state.cols + 1);
+        updateUI();
+      });
+      $('btnAutoGrid').addEventListener('click', () => {
+        state.manualGrid = false;
+        updateUI();
+      });
+
+      // Visual toggles
+      $('chkHeat').addEventListener('change', (e) => { state.showHeat = e.target.checked; updateUI(); });
+      $('chkCircle').addEventListener('change', (e) => { state.showCircle = e.target.checked; updateUI(); });
+      $('chkDim').addEventListener('change', (e) => { state.showDim = e.target.checked; updateUI(); });
+
+      // Canvas hover / touch probe
+      function handleProbe(clientX, clientY) {
+        const canvas = $('topCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const cx = clientX - rect.left;
+        const cy = clientY - rect.top;
+        const mx = (cx - topGeom.ox) / topGeom.scale;
+        const my = (cy - topGeom.oy) / topGeom.scale;
+        if (mx >= 0 && mx <= state.roomL && my >= 0 && my <= state.roomW) {
+          state.probe = { x: mx, y: my };
+          updateUI();
+        }
+      }
+
+      $('topCanvas').addEventListener('mousemove', (e) => handleProbe(e.clientX, e.clientY));
+      $('topCanvas').addEventListener('mouseleave', () => {
+        state.probe = null;
+        $('probeText').textContent = 'Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL';
+        updateUI();
+      });
+      $('topCanvas').addEventListener('touchstart', (e) => {
+        if (e.touches[0]) handleProbe(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      $('topCanvas').addEventListener('touchmove', (e) => {
+        if (e.touches[0]) handleProbe(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      // Reset
+      $('btnReset').addEventListener('click', () => {
+        Object.assign(state, {
+          venueName: '', zoneName: 'Zone 1 - Main Dining',
+          roomW: 10.0, roomL: 15.0, roomH: 3.2, earH: 1.2,
+          angle: 100, mode: 'min', manualGrid: false,
+          sens: 88.0, tap: 15, crest: 15,
+          extraW: 30, headroom: 25, cableL: 50, cableA: 1.5,
+          showHeat: true, showCircle: true, showDim: true, probe: null
+        });
+        $('venueName').value = '';
+        $('zoneName').value = 'Zone 1 - Main Dining';
+        $('roomW').value = 10; $('roomL').value = 15; $('roomH').value = 3.2; $('earH').value = 1.2;
+        $('angle').value = 100; $('sens').value = 88; $('tap').value = 15; $('crest').value = 15;
+        $('extraW').value = 30; $('headroom').value = 25; $('cableL').value = 50; $('cableA').value = '1.5';
+        $('chkHeat').checked = true; $('chkCircle').checked = true; $('chkDim').checked = true;
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'min'));
+        $('probeText').textContent = 'Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL';
+        updateUI();
+      });
+
+      // Copy Spec
+      $('btnCopy').addEventListener('click', () => {
+        const m = computeModel();
+        const modeMap = { edge: 'Edge-to-Edge (D)', min: 'Minimum Overlap (0.71D)', full: 'Full Overlap (0.5D)' };
+        const vName = state.venueName.trim() || '(ยังไม่ระบุชื่อร้าน)';
+        const zName = state.zoneName.trim() || 'Main Zone';
+        const today = new Date().toLocaleDateString('th-TH');
+
+        const text = [
+          '=== BREEZOUND AUDIOLAB : BGM & 100V CEILING SPEC ===',
+          `สถานที่: ${vName} | โซน: ${zName} | วันที่: ${today}`,
+          `ขนาดห้อง: ${m.W.toFixed(2)} x ${m.L.toFixed(2)} x ${m.H.toFixed(2)} m (${m.area.toFixed(1)} m²) | ระดับหู: ${m.ear.toFixed(2)} m`,
+          `สเปกลำโพง: มุม ${m.angle}° (-6 dB) | Sens ${state.sens.toFixed(1)} dB | Tap ${m.tap} W (100V)`,
+          `รูปแบบกริด: ${modeMap[state.mode]} -> ใช้ทั้งหมด ${m.count} ดอก (${state.rows} แถว x ${state.cols} คอลัมน์)`,
+          `ระยะห่างจริง: Sx = ${m.sx.toFixed(2)} m, Sy = ${m.sy.toFixed(2)} m | เว้นผนัง: ${m.wx.toFixed(2)} x ${m.wy.toFixed(2)} m`,
+          `ระดับความดังคาดการณ์: Avg ~${m.meanAvgSpl.toFixed(1)} dB (Max ~${m.meanMaxSpl.toFixed(1)} dB @ Crest ${state.crest} dB) | ต่าง ±${m.spreadHalf.toFixed(1)} dB`,
+          `โหลดไฟ 100V: โซนหลัก = ${m.loadZ1.toFixed(1)} W | โซนเสริม = ${m.extraW} W | รวม = ${m.loadAll.toFixed(1)} W`,
+          `แอมป์ 100V แนะนำ (เผื่อ ${state.headroom}%): โซนหลักแยก = ${m.stdAmpZ1} W | รวมโซน = ${m.stdAmpAll} W`,
+          `สายลำโพง (${m.cableL} m @ ${state.cableA} sq.mm): Z = ${m.zLoad.toFixed(1)} Ω | Loss = ${m.lossPct.toFixed(2)}% (${m.dbDrop.toFixed(2)} dB)`,
+          'DSP Note: ตั้ง HPF 60-80 Hz เพื่อกันหม้อแปลง 100V อิ่มตัวและยืดอายุลำโพง'
+        ].join('\n');
+
+        navigator.clipboard.writeText(text).then(() => {
+          const t = $('toast');
+          t.classList.add('show');
+          setTimeout(() => t.classList.remove('show'), 2200);
+        });
+      });
+
+      $('btnPrint').addEventListener('click', () => window.print());
+
+      window.addEventListener('resize', updateUI);
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
