@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PA Point-Source &amp; Line Array Simulator (V2.2) | Breezound AudioLab</title>
+  <title>PA Point-Source, Line Array &amp; Sub Array Simulator (V2.3) | Breezound AudioLab</title>
   <style>
     :root{--bg:#0b0f17;--pnl:#121824;--crd:#182132;--inp:#0e1420;--bd:#263248;--bds:#374866;--tx:#e8eef7;--mt:#93a4be;--dm:#647591;--cy:#22d3ee;--vi:#a78bfa;--em:#10b981;--am:#f59e0b;--rs:#f43f5e;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
     *{box-sizing:border-box;margin:0;padding:0}
@@ -15,13 +15,14 @@
     .nav-btn:hover,.btn:hover{border-color:var(--cy);color:var(--cy)}
     .btn-primary{background:rgba(34,211,238,.15);border-color:var(--cy);color:var(--cy)}
     .btn-emerald{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.6);color:var(--em)}
+    .btn-amber{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.6);color:var(--am)}
     .btn-rose{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.5);color:var(--rs)}
     .btn-mini{padding:3.5px 8px;font-size:11px;border-radius:6px}
     .title-block h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .badge{font-size:10.5px;font-family:var(--mono);padding:2px 8px;border-radius:99px;background:rgba(34,211,238,.14);color:var(--cy);border:1px solid rgba(34,211,238,.35)}
     .title-block p{font-size:12px;color:var(--mt)}
-    .layout{display:grid;grid-template-columns:420px 1fr;gap:16px;padding:16px 18px 34px;max-width:1680px;margin:0 auto}
-    @media(max-width:1120px){.layout{grid-template-columns:1fr;padding:12px}}
+    .layout{display:grid;grid-template-columns:430px 1fr;gap:16px;padding:16px 18px 34px;max-width:1700px;margin:0 auto}
+    @media(max-width:1140px){.layout{grid-template-columns:1fr;padding:12px}}
     .sidebar,.workspace{display:flex;flex-direction:column;gap:13px;min-width:0}
     .panel,.kpi-card,.canvas-card{background:var(--pnl);border:1px solid var(--bd);border-radius:12px;padding:14px}
     .panel-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--cy);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -64,6 +65,8 @@
     .toggle-label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mt);cursor:pointer}
     .toggle-label input{accent-color:var(--cy)}
     .helper-note{font-size:11px;color:var(--dm);margin-top:4px;line-height:1.4}
+    .dsp-box{margin-top:9px;padding:9px 10px;border-radius:8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);font-size:11.5px;font-family:var(--mono);color:#fde68a;line-height:1.55}
+    .dsp-box strong{color:var(--am)}
     .venue-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:10px;background:var(--pnl);border:1px solid var(--bd);font-size:13px}
     .venue-name-display{font-weight:700}
     .venue-meta-display{font-family:var(--mono);font-size:11.5px;color:var(--mt)}
@@ -84,11 +87,15 @@
     .canvas-card{display:flex;flex-direction:column;gap:8px}
     .canvas-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
     .canvas-header h2{font-size:13.5px;font-weight:700}
+    .map-mode-switch{display:inline-flex;gap:4px;background:var(--inp);border:1px solid var(--bds);border-radius:8px;padding:3px}
+    .map-tab{padding:4px 10px;border-radius:6px;border:none;background:transparent;color:var(--mt);font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+    .map-tab.active{background:rgba(34,211,238,.2);color:var(--cy)}
+    .map-tab.active-sub{background:rgba(245,158,11,.22);color:var(--am)}
     .probe-bar{font-family:var(--mono);font-size:11.5px;color:var(--cy);background:var(--inp);border:1px solid var(--bd);padding:4px 10px;border-radius:6px}
     .canvas-wrap{position:relative;width:100%;background:#080c13;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
     canvas{display:block;width:100%;touch-action:none}
-    #sideCanvas{height:235px}#topCanvas{height:370px;cursor:crosshair}#splCanvas{height:235px;cursor:crosshair}
-    @media(max-width:640px){#sideCanvas{height:200px}#topCanvas{height:295px}#splCanvas{height:210px}}
+    #sideCanvas{height:235px}#topCanvas{height:385px;cursor:crosshair}#splCanvas{height:235px;cursor:crosshair}
+    @media(max-width:640px){#sideCanvas{height:200px}#topCanvas{height:300px}#splCanvas{height:210px}}
     .legend-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--mt)}
     .color-scale{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px}
     .gradient-strip{width:130px;height:10px;border-radius:99px;background:linear-gradient(90deg,#1d4ed8,#06b6d4,#10b981,#f59e0b,#ef4444);border:1px solid var(--bds)}
@@ -102,7 +109,7 @@
     .status-good{color:var(--em)!important}.status-warn{color:var(--am)!important}.status-bad{color:var(--rs)!important}
     .toast{position:fixed;bottom:20px;right:20px;background:var(--em);color:#052e16;font-weight:700;font-size:13px;padding:10px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:50}
     .toast.show{opacity:1;transform:translateY(0)}
-    @media print{body{background:#fff;color:#111}.topbar .actions,.nav-btn,.sidebar,.toast{display:none!important}.topbar{position:static;background:#fff;border-bottom:2px solid #111}.badge{color:#0f172a;border-color:#0f172a;background:#f1f5f9}.layout{display:block;padding:10px 0}.panel,.kpi-card,.canvas-card,.venue-banner{background:#fff;border:1px solid #cbd5e1;break-inside:avoid}.kpi-value,.spec-table td:last-child,.venue-name-display{color:#0f172a!important}.kpi-label,.kpi-sub,.spec-table td:first-child,.venue-meta-display{color:#475569}}
+    @media print{body{background:#fff;color:#111}.topbar .actions,.nav-btn,.sidebar,.toast,.map-mode-switch{display:none!important}.topbar{position:static;background:#fff;border-bottom:2px solid #111}.badge{color:#0f172a;border-color:#0f172a;background:#f1f5f9}.layout{display:block;padding:10px 0}.panel,.kpi-card,.canvas-card,.venue-banner{background:#fff;border:1px solid #cbd5e1;break-inside:avoid}.kpi-value,.spec-table td:last-child,.venue-name-display{color:#0f172a!important}.kpi-label,.kpi-sub,.spec-table td:first-child,.venue-meta-display{color:#475569}.dsp-box{background:#fffbeb;color:#78350f;border-color:#d97706}}
   </style>
 </head>
 <body>
@@ -111,8 +118,8 @@
       <a class="nav-btn" href="https://breezound.github.io/AudioLab/">← AudioLab</a>
       <a class="nav-btn" href="./bgm-ceiling-sim.html">BGM 100V Sim</a>
       <div class="title-block">
-        <h1>PA Point-Source &amp; Line Array Simulator <span class="badge">MULTI-BRAND • V2.2</span></h1>
-        <p>กรอกและบันทึกสเปกแยกแบรนด์/รุ่น เลือกขนาดดอก Main (8"–18"), Fill (5"–15"), Sub (12"–21"), D/R Ratio และระบบไฟ</p>
+        <h1>PA Point-Source, Line Array &amp; Sub Array Simulator <span class="badge">CARDIOID / CSA / ARC • V2.3</span></h1>
+        <p>จำลอง Main PA / Line Array แยกแบรนด์ + Sub Array 7 รูปแบบ (Coupled, L/R, Broadside, Arc, Gradient Cardioid, CSA 2:1, End-Fire) พร้อมคลื่น 2D จริง</p>
       </div>
     </div>
     <div class="actions">
@@ -128,11 +135,11 @@
   <main class="layout">
     <aside class="sidebar">
       <section class="panel">
-        <div class="panel-title">Quick Presets (ต้นแบบหน้างาน)</div>
+        <div class="panel-title">Quick Presets (ต้นแบบหน้างาน + Sub Array)</div>
         <div class="preset-grid">
-          <button type="button" class="preset-btn" data-preset="rcf-bar">1. กึ่งบาร์ — RCF ART 912-A + SUB 8003-AS MK3 (Active)<span>10×15×3.5 m | 100°×60° | 130 dB Peak | 2×18" Coupled</span></button>
-          <button type="button" class="preset-btn" data-preset="db-ps">2. ไลฟ์บาร์ — d&amp;b audiotechnik Y7P (Passive System Amp)<span>10×16×3.8 m | 75°×40° | 137 dB SPLmax | Low-Z 8Ω</span></button>
-          <button type="button" class="preset-btn" data-preset="rcf-la">3. ไลฟ์เฮาส์ — RCF HDL 6-A Line Array (4/ข้าง) + 4×18" Sub<span>14×24×6.0 m | 100°×10° J-Curve | Rigging &amp; AC Breaker</span></button>
+          <button type="button" class="preset-btn" data-preset="rcf-bar">1. กึ่งบาร์ — RCF ART 912-A + 2×18" Gradient Cardioid Sub<span>10×15×3.5 m | ลดเบสย้อนขึ้นเวทีด้วย Cardioid หน้า–หลัง (λ/4)</span></button>
+          <button type="button" class="preset-btn" data-preset="db-ps">2. ไลฟ์บาร์ — d&amp;b Y7P + 3×18" CSA (Inverted Stack 2:1)<span>10×16×3.8 m | หน้า 2 หลัง 1 ประหยัดพื้นที่เวที ตัดหลัง -14 dB</span></button>
+          <button type="button" class="preset-btn" data-preset="rcf-la">3. ไลฟ์เฮาส์ — RCF HDL 6-A (4/ข้าง) + 4×18" Electronic Arc<span>14×24×6.0 m | Line Array J-Curve + Sub Arc กวาดเบสเนียน 90°</span></button>
         </div>
       </section>
 
@@ -148,9 +155,9 @@
           <div class="field"><label for="roomH">สูงฝ้า (H)</label><div class="num-wrap"><input type="number" id="roomH" inputmode="decimal" step="0.1" min="2.4" max="25" value="3.5" /><span class="unit-tag">m</span></div></div>
         </div>
         <div class="field-grid three-col" style="margin-top:8px;">
-          <div class="field"><label for="stageDepth">ลึกเวที</label><div class="num-wrap"><input type="number" id="stageDepth" inputmode="decimal" step="0.1" min="0" max="20" value="1.5" /><span class="unit-tag">m</span></div></div>
+          <div class="field"><label for="stageDepth">ลึกเวที</label><div class="num-wrap"><input type="number" id="stageDepth" inputmode="decimal" step="0.1" min="0" max="20" value="2.5" /><span class="unit-tag">m</span></div></div>
           <div class="field"><label for="firstRow">โต๊ะแรก</label><div class="num-wrap"><input type="number" id="firstRow" inputmode="decimal" step="0.1" min="0.5" max="50" value="2.0" /><span class="unit-tag">m</span></div></div>
-          <div class="field"><label for="lastRow">โต๊ะท้าย</label><div class="num-wrap"><input type="number" id="lastRow" inputmode="decimal" step="0.1" min="2" max="140" value="12.5" /><span class="unit-tag">m</span></div></div>
+          <div class="field"><label for="lastRow">โต๊ะท้าย</label><div class="num-wrap"><input type="number" id="lastRow" inputmode="decimal" step="0.1" min="2" max="140" value="11.5" /><span class="unit-tag">m</span></div></div>
         </div>
         <div class="field-grid three-col" style="margin-top:8px;">
           <div class="field"><label for="earH">ระดับหู</label><div class="num-wrap"><input type="number" id="earH" inputmode="decimal" step="0.05" min="0.5" max="2.5" value="1.2" /><span class="unit-tag">m</span></div></div>
@@ -201,7 +208,7 @@
           </div>
         </div>
         <div class="field">
-          <label id="lblMainSize">ขนาดดอก Main PA (กดเพื่อเติมค่ากลาง หรือกรอกตาม Datasheet)</label>
+          <label id="lblMainSize">ขนาดดอก Main PA (กดเติมค่ากลาง หรือกรอกตาม Datasheet)</label>
           <div class="size-row">
             <button type="button" class="size-pill" data-main-size="8">8"</button>
             <button type="button" class="size-pill" data-main-size="10">10"</button>
@@ -287,8 +294,9 @@
         </div>
       </section>
 
+      <!-- 3. Front Fill, Delay Fill & Sub Array -->
       <section class="panel">
-        <div class="panel-title">3. Front Fill, Delay Fill &amp; Subwoofer</div>
+        <div class="panel-title">3. Front Fill, Delay Fill &amp; Subwoofer Array</div>
         <div class="sub-header"><span>Front Fill (ปิด Dead Zone)</span><label class="switch-label"><input type="checkbox" id="enableFrontFill" /> เปิด</label></div>
         <div id="frontFillFields" class="dim-block disabled">
           <div class="field"><label for="ffBrandModel">แบรนด์ / รุ่น Front Fill</label><input type="text" id="ffBrandModel" class="text-input" value='Generic 8" Fill' /></div>
@@ -326,7 +334,7 @@
               </div>
             </div>
             <div class="field-grid three-col">
-              <div class="field"><label for="delayDist">ห่าง Main</label><div class="num-wrap"><input type="number" id="delayDist" inputmode="decimal" step="0.1" min="1" max="120" value="7.0" /><span class="unit-tag">m</span></div></div>
+              <div class="field"><label for="delayDist">ห่าง Main</label><div class="num-wrap"><input type="number" id="delayDist" inputmode="decimal" step="0.1" min="1" max="120" value="6.5" /><span class="unit-tag">m</span></div></div>
               <div class="field"><label for="delayH">สูงแขวน</label><div class="num-wrap"><input type="number" id="delayH" inputmode="decimal" step="0.05" min="1" max="20" value="2.7" /><span class="unit-tag">m</span></div></div>
               <div class="field"><label for="delayDispH">มุม &theta;H</label><div class="num-wrap"><input type="number" id="delayDispH" inputmode="decimal" step="5" min="50" max="140" value="100" /><span class="unit-tag">deg</span></div></div>
             </div>
@@ -344,8 +352,12 @@
           </div>
         </div>
 
+        <!-- Subwoofer Array Designer -->
         <div class="sub-block">
-          <div class="sub-header"><span>Subwoofer (แยกแบรนด์/รุ่น)</span><label class="switch-label"><input type="checkbox" id="enableSub" checked /> เปิด</label></div>
+          <div class="sub-header">
+            <span>Subwoofer Array (7 รูปแบบ + คำนวณ DSP)</span>
+            <label class="switch-label"><input type="checkbox" id="enableSub" checked /> เปิด</label>
+          </div>
           <div id="subFields" class="dim-block">
             <div class="lib-bar">
               <div style="font-size:11px;color:var(--am);font-weight:700;">คลังรุ่น Subwoofer</div>
@@ -370,19 +382,67 @@
                 <button type="button" class="size-pill" data-sub-size="custom">เอง</button>
               </div>
             </div>
-            <div class="field-grid" style="margin-top:8px;">
-              <div class="field"><label for="subConfig">การวางตำแหน่ง Sub</label><select id="subConfig" class="select-input"><option value="coupled" selected>Coupled Center (ชิดกลาง)</option><option value="split">L/R Split (แยกซ้าย–ขวา)</option></select></div>
-              <div class="field"><label for="subCount">จำนวนรวม</label><div class="num-wrap"><input type="number" id="subCount" inputmode="numeric" step="1" min="1" max="12" value="2" /><span class="unit-tag">ใบ</span></div></div>
+
+            <div class="field" style="margin-top:8px;">
+              <label for="subConfig">รูปแบบการจัดวาง Sub Array (Topology)</label>
+              <select id="subConfig" class="select-input">
+                <option value="coupled">1. Coupled Center (วางชิดกลางเวที — ไร้ Power Alley)</option>
+                <option value="split">2. L/R Split (แยกซ้าย–ขวา — เช็ก Power Alley)</option>
+                <option value="broadside">3. Broadside Line (เรียงหน้ากระดานตรง)</option>
+                <option value="arc">4. Electronic Arc (เรียงหน้ากระดาน + หน่วงเวลาโค้ง)</option>
+                <option value="gradient" selected>5. Gradient Cardioid (หน้า–หลัง กลับเฟส ลดเบสขึ้นเวที)</option>
+                <option value="csa">6. CSA — Cardioid Sub Array (ซ้อนหน้า 2 หลัง 1 ประหยัดพื้นที่)</option>
+                <option value="endfire">7. End-Fire Array (เรียงลึก 2–4 แถว ยิงหน้าแรงสุด + ตัดหลัง)</option>
+              </select>
             </div>
+
             <div class="field-grid three-col" style="margin-top:8px;">
-              <div class="field"><label for="subPeak1m">Peak @ 1m</label><div class="num-wrap"><input type="number" id="subPeak1m" inputmode="decimal" step="0.5" min="110" max="152" value="135" /><span class="unit-tag">dB</span></div></div>
-              <div class="field"><label for="subFreqLo">ลงต่ำสุด</label><div class="num-wrap"><input type="number" id="subFreqLo" inputmode="decimal" step="1" min="20" max="80" value="35" /><span class="unit-tag">Hz</span></div></div>
+              <div class="field"><label for="subCount">จำนวน Sub รวม</label><div class="num-wrap"><input type="number" id="subCount" inputmode="numeric" step="1" min="1" max="16" value="2" /><span class="unit-tag">ใบ</span></div></div>
+              <div class="field"><label for="subTargetFreq">ความถี่จูน/วัด</label><div class="num-wrap"><input type="number" id="subTargetFreq" inputmode="decimal" step="1" min="30" max="140" value="63" /><span class="unit-tag">Hz</span></div></div>
               <div class="field"><label for="subXover">Crossover</label><div class="num-wrap"><input type="number" id="subXover" inputmode="decimal" step="5" min="50" max="140" value="90" /><span class="unit-tag">Hz</span></div></div>
             </div>
-            <div class="field-grid" style="margin-top:8px;">
-              <div class="field"><label for="subWidthM">กว้างตู้ Sub</label><div class="num-wrap"><input type="number" id="subWidthM" inputmode="decimal" step="0.01" min="0.3" max="1.4" value="0.51" /><span class="unit-tag">m</span></div></div>
-              <div class="field"><label for="subKg">น้ำหนัก Sub / ใบ</label><div class="num-wrap"><input type="number" id="subKg" inputmode="decimal" step="0.5" min="10" max="150" value="37.6" /><span class="unit-tag">kg</span></div></div>
+
+            <div id="subLateralRow" class="field-grid hidden" style="margin-top:8px;">
+              <div class="field">
+                <label for="subLatSpace">ระยะห่างซ้าย–ขวา (Center-to-Center)</label>
+                <div class="num-wrap"><input type="number" id="subLatSpace" inputmode="decimal" step="0.05" min="0.4" max="5" value="1.5" /><span class="unit-tag">m</span></div>
+              </div>
+              <div class="field" id="subArcField">
+                <label for="subArcAngle">มุมกระจายโค้ง (Arc Spread)</label>
+                <div class="num-wrap"><input type="number" id="subArcAngle" inputmode="decimal" step="5" min="20" max="150" value="90" /><span class="unit-tag">deg</span></div>
+              </div>
             </div>
+
+            <div id="subDepthRow" class="field-grid" style="margin-top:8px;">
+              <div class="field">
+                <label for="subDepthSpace" id="lblSubDepth">ระยะหน้า–หลัง (d = λ/4)</label>
+                <div class="num-wrap"><input type="number" id="subDepthSpace" inputmode="decimal" step="0.05" min="0.3" max="3.5" value="1.37" /><span class="unit-tag">m</span></div>
+              </div>
+              <div class="field" id="subEfRowsField">
+                <label for="subEfRows">แถวลึก (End-Fire)</label>
+                <select id="subEfRows" class="select-input">
+                  <option value="2">2 แถว</option>
+                  <option value="3">3 แถว</option>
+                  <option value="4" selected>4 แถว</option>
+                </select>
+              </div>
+              <div class="field" id="subAutoBtnField" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-amber" id="btnAutoSubSpace" style="padding:7px 8px;font-size:11.5px;justify-content:center;">Auto λ/4 @ Freq</button>
+              </div>
+            </div>
+
+            <div class="field-grid three-col" style="margin-top:8px;">
+              <div class="field"><label for="subPeak1m">Peak @ 1m</label><div class="num-wrap"><input type="number" id="subPeak1m" inputmode="decimal" step="0.5" min="110" max="152" value="135" /><span class="unit-tag">dB</span></div></div>
+              <div class="field"><label for="subWidthM">กว้างตู้ Sub</label><div class="num-wrap"><input type="number" id="subWidthM" inputmode="decimal" step="0.01" min="0.3" max="1.4" value="0.51" /><span class="unit-tag">m</span></div></div>
+              <div class="field"><label for="subKg">น้ำหนัก/ใบ</label><div class="num-wrap"><input type="number" id="subKg" inputmode="decimal" step="0.5" min="10" max="150" value="37.6" /><span class="unit-tag">kg</span></div></div>
+            </div>
+
+            <div class="field-grid" style="margin-top:8px;">
+              <div class="field"><label for="subFreqLo">Freq ลงต่ำสุด</label><div class="num-wrap"><input type="number" id="subFreqLo" inputmode="decimal" step="1" min="20" max="80" value="35" /><span class="unit-tag">Hz</span></div></div>
+              <div class="field" style="justify-content:flex-end;"><button type="button" class="btn btn-mini btn-amber" id="btnQuickSubMap" style="padding:7px 8px;justify-content:center;">ดูคลื่น Sub บน Top-View</button></div>
+            </div>
+
+            <div class="dsp-box" id="subDspBox">—</div>
           </div>
         </div>
       </section>
@@ -434,33 +494,45 @@
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">ความต่างความดัง หน้า–หลัง (&Delta;SPL)</div><div class="kpi-value cyan" id="kpiDeltaSpl">—</div><div class="kpi-sub" id="kpiSplSub">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">ความต่าง Main หน้า–หลัง (&Delta;SPL)</div><div class="kpi-value cyan" id="kpiDeltaSpl">—</div><div class="kpi-sub" id="kpiSplSub">—</div></div>
         <div class="kpi-card"><div class="kpi-label">Critical Distance (Dc) &amp; D/R ท้ายห้อง</div><div class="kpi-value emerald" id="kpiDc">—</div><div class="kpi-sub" id="kpiDcSub">—</div></div>
-        <div class="kpi-card"><div class="kpi-label">Delay Fill Time (Geo / +Haas)</div><div class="kpi-value violet" id="kpiDelay">—</div><div class="kpi-sub" id="kpiDelaySub">—</div></div>
-        <div class="kpi-card"><div class="kpi-label" id="kpiElecLabel">Active AC Load / Breaker</div><div class="kpi-value amber" id="kpiElec">—</div><div class="kpi-sub" id="kpiElecSub">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Sub Array Rear Rejection &amp; Headroom</div><div class="kpi-value amber" id="kpiSubArr">—</div><div class="kpi-sub" id="kpiSubArrSub">—</div></div>
+        <div class="kpi-card"><div class="kpi-label" id="kpiElecLabel">Active AC Load / Breaker</div><div class="kpi-value violet" id="kpiElec">—</div><div class="kpi-sub" id="kpiElecSub">—</div></div>
       </div>
 
       <div class="canvas-card">
         <div class="canvas-header"><h2>1. Side-View Vertical Coverage (ขนาดตู้จริง, Tilt/J-Curve, จุดชนฝ้า และ Dc)</h2><div class="probe-bar" id="sideMeta">—</div></div>
         <div class="canvas-wrap"><canvas id="sideCanvas"></canvas></div>
-        <div class="legend-bar"><div>● ฟ้า: Main PA/LA &nbsp;|&nbsp; ● ม่วง: Delay Fill &nbsp;|&nbsp; ● เขียว: Front Fill &nbsp;|&nbsp; ● ส้ม: Sub &nbsp;|&nbsp; ● แดง: ชนฝ้า &nbsp;|&nbsp; เส้นประเขียว: Dc</div></div>
+        <div class="legend-bar"><div>● ฟ้า: Main PA/LA &nbsp;|&nbsp; ● ม่วง: Delay Fill &nbsp;|&nbsp; ● เขียว: Front Fill &nbsp;|&nbsp; ● ส้ม: Sub (ลูกศรชี้ทิศยิง) &nbsp;|&nbsp; ● แดง: ชนฝ้า</div></div>
       </div>
 
       <div class="canvas-card">
-        <div class="canvas-header"><h2>2. Top-View Horizontal Coverage &amp; Live SPL Map (แตะหรือชี้วัด SPL และ D/R)</h2><div class="probe-bar" id="probeText">Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL และ D/R Ratio</div></div>
+        <div class="canvas-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 id="topViewTitle">2. Top-View Coverage &amp; Live SPL Map</h2>
+            <div class="map-mode-switch">
+              <button type="button" class="map-tab active" data-mapmode="main">Main PA (Mid-High)</button>
+              <button type="button" class="map-tab" data-mapmode="sub">Sub Array Wave (2D Phasor)</button>
+            </div>
+          </div>
+          <div class="probe-bar" id="probeText">Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL</div>
+        </div>
         <div class="canvas-wrap"><canvas id="topCanvas"></canvas></div>
-        <div class="legend-bar"><div>สี่เหลี่ยมส้ม = Subwoofer (สเกลตู้จริง) | แรเงาแดง = Center Dead Zone</div><div class="color-scale"><span id="scaleMin">90 dB</span><div class="gradient-strip"></div><span id="scaleMax">114 dB</span></div></div>
+        <div class="legend-bar">
+          <div id="topLegendLeft">ส้ม = Sub หันหน้า (+) | ส้มขอบแดง = Sub กลับหลัง/กลับเฟส (Ø) | แดง = Center Dead Zone</div>
+          <div class="color-scale"><span id="scaleMin">90 dB</span><div class="gradient-strip"></div><span id="scaleMax">114 dB</span></div>
+        </div>
       </div>
 
       <div class="canvas-card">
-        <div class="canvas-header"><h2>3. กราฟ SPL ตามระยะทาง (Main เดี่ยว vs รวมระบบ vs Reverberant Floor)</h2><div class="probe-bar" id="chartProbe">ชี้บนกราฟเพื่ออ่านค่าเปรียบเทียบแต่ละระยะ</div></div>
+        <div class="canvas-header"><h2>3. กราฟ Main SPL ตามระยะทาง (Main เดี่ยว vs รวมระบบ vs Reverberant Floor)</h2><div class="probe-bar" id="chartProbe">ชี้บนกราฟเพื่ออ่านค่าเปรียบเทียบแต่ละระยะ</div></div>
         <div class="canvas-wrap"><canvas id="splCanvas"></canvas></div>
         <div class="legend-bar"><div>เส้นประเทา: Main เดี่ยว &nbsp;|&nbsp; เส้นทึบฟ้า: รวมระบบ (Cont) &nbsp;|&nbsp; เส้นประเหลือง: Est. Avg SPL &nbsp;|&nbsp; เส้นประแดง: Rev Floor</div></div>
       </div>
 
       <div class="spec-grid">
         <div class="panel">
-          <div class="panel-title">สรุปแบรนด์/รุ่น เรขาคณิต และโครงสร้างแขวน</div>
+          <div class="panel-title">สรุป Main PA, เรขาคณิต, โครงสร้างแขวน และอะคูสติก</div>
           <table class="spec-table">
             <tr><td>Main PA (แบรนด์ / รุ่น / ขนาด)</td><td id="spMainMode">—</td></tr>
             <tr><td>ช่วงความถี่ / ขนาดตู้ (H × W)</td><td id="spMainFreqDim">—</td></tr>
@@ -475,14 +547,15 @@
           </table>
         </div>
         <div class="panel">
-          <div class="panel-title">สรุป SPL, Subwoofer, Fill และระบบไฟฟ้า</div>
+          <div class="panel-title">สรุป SPL, Sub Array DSP, Fill และระบบไฟฟ้า</div>
           <table class="spec-table">
             <tr><td>Main 1m SPL ต่อใบ (Cont / Peak)</td><td id="spMain1m">—</td></tr>
             <tr><td>ความดังเฉลี่ยใช้งาน (Est. Avg SPL)</td><td id="spAvgRange">—</td></tr>
             <tr><td>Reverberant Floor &amp; D/R ท้ายห้อง</td><td id="spDrRatio">—</td></tr>
-            <tr><td>Subwoofer (รุ่น, Coupling, Headroom)</td><td id="spSubSummary">—</td></tr>
-            <tr><td>Front Fill &amp; Delay Fill</td><td id="spFillSummary">—</td></tr>
-            <tr><td>Delay Time (Geo / +Haas)</td><td id="spDelayDetail">—</td></tr>
+            <tr><td>Sub Array Mode &amp; น้ำหนักรวม</td><td id="spSubMode">—</td></tr>
+            <tr><td>Sub Forward Peak / Sub-to-Main Headroom</td><td id="spSubSummary">—</td></tr>
+            <tr><td>Sub Rear Stage Rejection (@ Target Freq)</td><td id="spSubReject">—</td></tr>
+            <tr><td>Front Fill / Delay Fill / Delay Time</td><td id="spFillDelay">—</td></tr>
             <tr><td id="spElec1Label">—</td><td id="spElec1">—</td></tr>
             <tr><td id="spElec2Label">—</td><td id="spElec2">—</td></tr>
             <tr><td id="spElec3Label">—</td><td id="spElec3">—</td></tr>
@@ -511,6 +584,7 @@
     ];
     const BUILTIN_SUB=[
       {id:'rcf-8003mk3',brand:'RCF',model:'SUB 8003-AS MK3',subSize:'18',subPeak1m:135,freqLo:35,subXover:90,widthM:.51,kg:37.6,acW:440},
+      {id:'db-ysub',brand:'d&b audiotechnik',model:'Y-SUB (Cardioid)',subSize:'18',subPeak1m:134,freqLo:39,subXover:95,widthM:.63,kg:52,acW:450},
       {id:'gen-sub15',brand:'Generic',model:'15" Reflex Sub',subSize:'15',subPeak1m:131,freqLo:40,subXover:95,widthM:.50,kg:32,acW:360},
       {id:'gen-sub18',brand:'Generic',model:'18" Reflex Sub',subSize:'18',subPeak1m:135,freqLo:35,subXover:90,widthM:.60,kg:45,acW:460},
       {id:'gen-sub21',brand:'Generic',model:'21" High-Output Sub',subSize:'21',subPeak1m:139,freqLo:30,subXover:80,widthM:.74,kg:72,acW:680}
@@ -521,6 +595,11 @@
     const FF_PROF={'5':{gain:-11,dispH:110,dispV:90,acW:80,dimM:.20},'6.5':{gain:-9,dispH:105,dispV:85,acW:100,dimM:.24},'8':{gain:-8,dispH:100,dispV:80,acW:130,dimM:.28},'10':{gain:-6,dispH:95,dispV:70,acW:170,dimM:.34},'12':{gain:-4,dispH:90,dispV:60,acW:220,dimM:.40}};
     const DL_PROF={'6.5':{gain:-6,dispH:100,dispV:70,acW:110,dimM:.25},'8':{gain:-3,dispH:95,dispV:65,acW:140,dimM:.30},'10':{gain:-2,dispH:90,dispV:60,acW:180,dimM:.35},'12':{gain:-1,dispH:90,dispV:60,acW:220,dimM:.40},'15':{gain:0,dispH:90,dispV:55,acW:300,dimM:.46}};
 
+    const SUB_MODE_NAMES={
+      coupled:'Coupled Center',split:'L/R Split',broadside:'Broadside Line',
+      arc:'Electronic Arc',gradient:'Gradient Cardioid',csa:'CSA (Inverted Stack 2:1)',endfire:'End-Fire Array'
+    };
+
     let customMain=[],customSub=[];
     const loadLib=()=>{try{customMain=JSON.parse(localStorage.getItem(KEY_M)||'[]')||[];customSub=JSON.parse(localStorage.getItem(KEY_S)||'[]')||[]}catch(_){customMain=[];customSub=[]}};
     const saveLib=()=>{try{localStorage.setItem(KEY_M,JSON.stringify(customMain));localStorage.setItem(KEY_S,JSON.stringify(customSub))}catch(_){}};
@@ -529,17 +608,19 @@
     const szLbl=s=>s==='custom'?'Custom':`${s}"`;
 
     const state={
-      venueName:'',zoneName:'Main Stage / PA',roomW:10,roomL:15,roomH:3.5,stageDepth:1.5,firstRow:2,lastRow:12.5,earH:1.2,t60:1,tempC:25,
+      venueName:'',zoneName:'Main Stage / PA',roomW:10,roomL:15,roomH:3.5,stageDepth:2.5,firstRow:2,lastRow:11.5,earH:1.2,t60:1,tempC:25,
       mainBrand:'RCF',mainModel:'ART 912-A',sysType:'ps',driveType:'active',splMode:'peak',mainSize:'12',mainFreqLo:50,mainFreqHi:20000,mainBoxW:.37,
       mainH:2.8,wallInset:.75,dispH:100,toeIn:15,dispV:60,tilt:11,psBoxH:.64,psBoxWkg:19.5,
       laCount:4,laBoxH:.24,laBoxV:10,laTopTilt:3,laMaxSplay:10,laSplays:'1, 3, 6',laBoxWkg:11.6,laBumperKg:16,
       mainSens:97,mainPower:400,activePeak1m:130,activeSafetyDb:3,crest:15,qFactor:7.5,
       enableFrontFill:false,ffBrandModel:'Generic 8" Fill',ffSize:'8',ffCount:2,ffGain:-8,ffDispH:100,
-      enableDelay:true,delayBrandModel:'RCF ART 910-A',delaySize:'10',delayDist:7,delayH:2.7,delayDispH:100,delayTilt:15,delayToeIn:10,delayGain:-3,haasMs:10,
-      enableSub:true,subBrand:'RCF',subModel:'SUB 8003-AS MK3',subSize:'18',subConfig:'coupled',subCount:2,subPeak1m:135,subFreqLo:35,subXover:90,subWidthM:.51,subKg:37.6,
+      enableDelay:true,delayBrandModel:'RCF ART 910-A',delaySize:'10',delayDist:6.5,delayH:2.7,delayDispH:100,delayTilt:15,delayToeIn:10,delayGain:-3,haasMs:10,
+      enableSub:true,subBrand:'RCF',subModel:'SUB 8003-AS MK3',subSize:'18',subConfig:'gradient',subCount:2,
+      subTargetFreq:63,subXover:90,subLatSpace:1.5,subArcAngle:90,subDepthSpace:1.37,subEfRows:4,
+      subPeak1m:135,subFreqLo:35,subWidthM:.51,subKg:37.6,
       spkZ:8,spkPerCh:1,ampHeadroom:30,cableL:20,cableA:2.5,
       acMainW:240,acDelayW:180,acFfW:130,acSubW:440,acVolt:220,acPf:.9,sigCableL:25,
-      showHeat:true,showCones:true,showDc:true,showRev:true,topProbe:null,chartProbeX:null
+      mapMode:'main',showHeat:true,showCones:true,showDc:true,showRev:true,topProbe:null,chartProbeX:null
     };
 
     function parseSplays(str,n,maxSp){
@@ -579,6 +660,141 @@
       if(!s)return;
       Object.assign(state,{subBrand:s.brand||'Custom',subModel:s.model||'Sub',subSize:s.subSize||'custom',subPeak1m:s.subPeak1m||135,subFreqLo:s.freqLo||35,subXover:s.subXover||90,subWidthM:s.widthM||.55,subKg:s.kg||40,acSubW:s.acW||440});
       syncDOM();
+    }
+
+    // --- Build Subwoofer Array Elements & DSP Settings ---
+    function buildSubArray(W,stageX,wallInset,cSpeed){
+      const n=state.enableSub?clamp(Math.round(state.subCount),1,16):0;
+      const mode=state.subConfig,subW=clamp(state.subWidthM,.3,1.4);
+      const fTarget=clamp(state.subTargetFreq,28,150),fXo=clamp(state.subXover,50,160);
+      const lamTarget=cSpeed/fTarget,lamXo=cSpeed/fXo;
+      const dDepth=clamp(state.subDepthSpace,.3,3.5);
+      const maxSpan=Math.max(.5,W-1.0);
+      const latS=clamp(state.subLatSpace,.4,5.0);
+      const elements=[];
+      let dspLines=[],warnText='',depthUsed=subW;
+
+      if(n===0) return{elements,dspLines:['Subwoofer ปิดใช้งาน'],warnText:'',depthUsed:0,lamTarget,lamXo};
+
+      if(mode==='coupled'||n===1){
+        const sp=subW+.04,totW=(n-1)*sp;
+        for(let i=0;i<n;i++){
+          elements.push({x:stageX,y:W/2-totW/2+i*sp,delayMs:0,pol:1,gainLin:1,facing:1,label:`Sub ${i+1}`});
+        }
+        dspLines.push(`<strong>Coupled Center (${n} ใบ):</strong> วางชิดกลางเวที (ห่าง ≤ ${sp.toFixed(2)}m) | Delay: 0 ms | Polarity: + (ปกติ)`);
+        dspLines.push(`การกระจายเสียง: รอบทิศทาง 360° (Omni) ลดอาการ Power Alley แต่มีเบสย้อนขึ้นเวที`);
+      }else if(mode==='split'){
+        const nL=Math.ceil(n/2),nR=n-nL,sp=subW+.04;
+        const yL=wallInset+.65,yR=W-wallInset-.65;
+        for(let i=0;i<nL;i++) elements.push({x:stageX,y:yL+i*sp,delayMs:0,pol:1,gainLin:1,facing:1,label:`L${i+1}`});
+        for(let i=0;i<nR;i++) elements.push({x:stageX,y:yR-i*sp,delayMs:0,pol:1,gainLin:1,facing:1,label:`R${i+1}`});
+        const sep=Math.abs(yR-yL);
+        dspLines.push(`<strong>L/R Split (${nL} ซ้าย / ${nR} ขวา):</strong> ระยะห่าง L–R = ${sep.toFixed(2)} m | Delay: 0 ms | Polarity: +`);
+        if(sep>lamXo*.65){
+          warnText=`<strong>เตือน Power Alley (Sub แยก L/R ห่าง ${sep.toFixed(1)} ม.):</strong> เกิน 0.65λ ที่ ${fXo} Hz (λ=${lamXo.toFixed(2)} ม.) จะเกิดเบสพุ่งเฉพาะแนวกลางและหักล้างด้านข้าง แนะนำเปลี่ยนเป็น Coupled, Arc หรือ Cardioid`;
+        }
+      }else if(mode==='broadside'){
+        const effS=Math.min(latS,maxSpan/Math.max(1,n-1)),totW=(n-1)*effS;
+        for(let i=0;i<n;i++) elements.push({x:stageX,y:W/2-totW/2+i*effS,delayMs:0,pol:1,gainLin:1,facing:1,label:`B${i+1}`});
+        dspLines.push(`<strong>Broadside Line (${n} ใบ):</strong> เรียงหน้ากระดานระยะห่าง S = ${effS.toFixed(2)} m (กว้างรวม ${totW.toFixed(1)} m) | Delay: 0 ms ทุกใบ`);
+        dspLines.push(`เกณฑ์ไม่เกิด Side Lobes: S ≤ λ/2 @ ${fXo}Hz (${(lamXo/2).toFixed(2)} m) → ${effS<=lamXo/2?'ผ่านเกณฑ์':'ระยะห่างกว้างเกิน λ/2'}`);
+        if(effS>lamXo/2) warnText=`<strong>เตือน Broadside Grating Lobes:</strong> ระยะห่าง S = ${effS.toFixed(2)} ม. กว้างเกิน λ/2 (${(lamXo/2).toFixed(2)} ม.) ที่ ${fXo} Hz แนะนำลดระยะห่างหรือเพิ่มจำนวนตู้`;
+      }else if(mode==='arc'){
+        const effS=Math.min(latS,maxSpan/Math.max(1,n-1)),totW=(n-1)*effS,halfW=totW/2;
+        const arcDeg=clamp(state.subArcAngle,20,150),halfRad=(arcDeg/2)*DEG;
+        const Rarc=halfW/Math.max(.08,Math.sin(halfRad));
+        const dList=[];
+        for(let i=0;i<n;i++){
+          const yOff=-halfW+i*effS;
+          const dx=Rarc-Math.sqrt(Math.max(0,Rarc*Rarc-yOff*yOff));
+          const ms=(dx/cSpeed)*1000;
+          elements.push({x:stageX,y:W/2+yOff,delayMs:ms,pol:1,gainLin:1,facing:1,label:`A${i+1}`});
+          dList.push(`#${i+1}:${ms.toFixed(1)}ms`);
+        }
+        dspLines.push(`<strong>Electronic Arc (${n} ใบ, กว้าง ${arcDeg}°):</strong> S = ${effS.toFixed(2)} m | Virtual Radius R = ${Rarc.toFixed(2)} m | Polarity: +`);
+        dspLines.push(`<strong>DSP Delay (กลาง→ขอบ):</strong> ${dList.join(' | ')}`);
+        if(effS>lamXo/2) warnText=`<strong>เตือน Arc Spacing เกิน λ/2:</strong> ระยะห่าง ${effS.toFixed(2)} ม. กว้างเกิน ${(lamXo/2).toFixed(2)} ม. ที่ ${fXo} Hz อาจเกิดคลื่นแทรกย่าน Crossover`;
+      }else if(mode==='gradient'){
+        const nFront=Math.ceil(n/2),nRear=Math.max(1,n-nFront);
+        const effS=nFront>1?Math.min(latS,maxSpan/Math.max(1,nFront-1)):0;
+        const rearDelay=(dDepth/cSpeed)*1000;
+        const gainRear=nFront/nRear;
+        const xFront=stageX,xRear=stageX-dDepth;
+        depthUsed=dDepth+subW;
+        for(let i=0;i<nFront;i++){
+          const y=nFront>1?(W/2-((nFront-1)*effS)/2+i*effS):W/2;
+          elements.push({x:xFront,y,delayMs:0,pol:1,gainLin:1,facing:1,label:`F${i+1}`});
+        }
+        for(let i=0;i<nRear;i++){
+          const y=nRear>1?(W/2-((nRear-1)*effS)/2+i*effS):W/2;
+          elements.push({x:xRear,y,delayMs:rearDelay,pol:-1,gainLin:gainRear,facing:-1,label:`R${i+1}`});
+        }
+        dspLines.push(`<strong>Gradient Cardioid (${nFront} หน้า / ${nRear} หลัง):</strong> ระยะห่าง d = ${dDepth.toFixed(2)} m (λ/4 @ ${fTarget}Hz = ${(lamTarget/4).toFixed(2)} m)`);
+        dspLines.push(`<strong>DSP:</strong> แถวหน้า = 0.0 ms (+) | <strong>แถวหลัง (หันหลัง) = ${rearDelay.toFixed(2)} ms + กลับเฟส Ø (-180°)</strong>`);
+        if(n%2!==0||n<2) warnText=`<strong>แนะนำจำนวนคู่สำหรับ Gradient Cardioid:</strong> ควรใช้ 2, 4, 6 หรือ 8 ใบ (หน้า–หลังเท่ากัน) เพื่อให้การหักล้างหลังเวทีสมดุลที่สุด`;
+        else if(stageX<dDepth) warnText=`<strong>พื้นที่ลึกเวทีไม่พอวาง Gradient (${stageX.toFixed(1)}m < ${dDepth.toFixed(2)}m):</strong> ตู้หลังอาจชิดผนังหลังเวทีเกินไป แนะนำเพิ่ม Stage Depth หรือเปลี่ยนเป็น CSA (ซ้อน 2:1)`;
+      }else if(mode==='csa'){
+        const nRear=Math.max(1,Math.round(n/3)),nFront=Math.max(1,n-nRear);
+        const groups=nRear;
+        const effS=groups>1?Math.min(latS,maxSpan/Math.max(1,groups-1)):0;
+        const cabDepth=clamp(dDepth,.45,1.2);
+        const rearDelay=(cabDepth/cSpeed)*1000;
+        const rearGainMatch=nFront/nRear;
+        depthUsed=cabDepth;
+        let fIdx=0,rIdx=0;
+        for(let g=0;g<groups;g++){
+          const gy=groups>1?(W/2-((groups-1)*effS)/2+g*effS):W/2;
+          const fInG=Math.ceil((nFront-fIdx)/(groups-g));
+          for(let k=0;k<fInG;k++){
+            elements.push({x:stageX,y:gy+(k-(fInG-1)/2)*.06,delayMs:0,pol:1,gainLin:1,facing:1,label:`CSA-F${++fIdx}`,stacked:true});
+          }
+          elements.push({x:stageX-cabDepth,y:gy,delayMs:rearDelay,pol:-1,gainLin:rearGainMatch,facing:-1,label:`CSA-R${++rIdx}`,stacked:true});
+        }
+        dspLines.push(`<strong>CSA Inverted Stack (${nFront} หน้า : ${nRear} หลัง กลับตู้ 180°):</strong> ซ้อนแนวตั้งประหยัดพื้นที่ลึกเวที | Acoustic Depth = ${cabDepth.toFixed(2)} m`);
+        dspLines.push(`<strong>DSP:</strong> ตู้หน้า (${nFront}) = 0.0 ms (+) | <strong>ตู้กลับหลัง (${nRear}) = ${rearDelay.toFixed(2)} ms + กลับเฟส Ø</strong> (ใช้ CSA Preset หรือ Gain Match 2:1)`);
+        if(n<3||n%3!==0) warnText=`<strong>CSA มาตรฐาน (d&b 2:1) แนะนำจำนวนทวีคูณของ 3:</strong> เช่น 3, 6 หรือ 9 ใบ (หน้า 2 : กลับหลัง 1 ต่อสแต็ก) ปัจจุบันตั้งไว้ ${n} ใบ (${nFront}:${nRear})`;
+      }else if(mode==='endfire'){
+        const rows=clamp(Math.round(state.subEfRows),2,Math.min(4,Math.max(2,n)));
+        const cols=Math.max(1,Math.floor(n/rows));
+        const usedN=rows*cols;
+        const effS=cols>1?Math.min(latS,maxSpan/Math.max(1,cols-1)):0;
+        const stepMs=(dDepth/cSpeed)*1000;
+        depthUsed=(rows-1)*dDepth+subW;
+        const rowDelays=[];
+        for(let r=0;r<rows;r++){
+          const rx=stageX-(rows-1-r)*dDepth;
+          const ms=r*stepMs;
+          rowDelays.push(`แถว${r+1}(หลัง→หน้า):${ms.toFixed(1)}ms`);
+          for(let c=0;c<cols;c++){
+            const cy=cols>1?(W/2-((cols-1)*effS)/2+c*effS):W/2;
+            elements.push({x:rx,y:cy,delayMs:ms,pol:1,gainLin:1,facing:1,label:`EF${r+1}-${c+1}`});
+          }
+        }
+        dspLines.push(`<strong>End-Fire Array (${rows} แถวลึก × ${cols} คอลัมน์ = ${usedN} ใบ):</strong> ห่างแถวละ d = ${dDepth.toFixed(2)} m (ลึกทั้งหมด ${((rows-1)*dDepth).toFixed(2)} m) | Polarity: + ทุกใบ`);
+        dspLines.push(`<strong>DSP Delay (หลังสุด 0 ms → หน้าสุด):</strong> ${rowDelays.join(' | ')}`);
+        if(n<rows) warnText=`<strong>จำนวนตู้ไม่พอทำ End-Fire ${rows} แถว:</strong> เพิ่มจำนวน Sub อย่างน้อย ${rows} ใบ หรือลดจำนวนแถวลึก`;
+        else if(stageX<(rows-1)*dDepth) warnText=`<strong>ความลึกเวทีไม่พอสำหรับ End-Fire (${stageX.toFixed(1)}m < ${((rows-1)*dDepth).toFixed(2)}m):</strong> ต้องการพื้นที่ลึกด้านหลังแนว Main แนะนำลดแถวหรือใช้ CSA/Cardioid แทน`;
+      }
+
+      return{elements,dspLines,warnText,depthUsed,lamTarget,lamXo};
+    }
+
+    // Exact 2D Complex Phasor Pressure Summation for Sub Array at (x, y) & frequency fHz
+    function evalSubPhasorSPL(lx,ly,subElems,fHz,cSpeed,subPeak1m){
+      if(!subElems.length) return -99;
+      const twoPiF=2*Math.PI*fHz;
+      let re=0,im=0;
+      for(let i=0;i<subElems.length;i++){
+        const el=subElems[i];
+        const d=Math.max(.45,Math.hypot(lx-el.x,ly-el.y));
+        const tTotal=d/cSpeed+(el.delayMs/1000);
+        const phase=-twoPiF*tTotal;
+        const amp=(el.gainLin*el.pol)/d;
+        re+=amp*Math.cos(phase);
+        im+=amp*Math.sin(phase);
+      }
+      const mag=Math.hypot(re,im);
+      return subPeak1m+20*Math.log10(Math.max(1e-6,mag));
     }
 
     function cabSPL(lx,ly,lz,c){
@@ -684,13 +900,19 @@
       }
       const drFar=curve[curve.length-1].sC-revFloor;
 
-      const subN=state.enableSub?clamp(Math.round(state.subCount),1,12):0,subXo=clamp(state.subXover,50,160),lam=cSpeed/subXo;
+      // Sub Array Physics & Phasor Evaluation
+      const subArr=buildSubArray(W,stageX,wallInset,cSpeed);
+      const subN=subArr.elements.length;
+      const fSub=clamp(state.subTargetFreq,28,150);
       const mainArrPk=mainPeak1m+(isLA?15*Math.log10(mainL.length):0)+3;
-      let subPk=0,subHr=0,alley=false;
+      let subFwd1mEq=0,subHr=0,subRearRej=0;
       if(subN>0){
-        if(state.subConfig==='coupled'||subN===1) subPk=state.subPeak1m+20*Math.log10(subN);
-        else{subPk=state.subPeak1m+20*Math.log10(Math.max(1,subN/2))+3;alley=lSep>lam*.65}
-        subHr=subPk-mainArrPk;
+        const refDist=8.0;
+        const fwdAt8=evalSubPhasorSPL(stageX+refDist,W/2,subArr.elements,fSub,cSpeed,state.subPeak1m);
+        const rearAt8=evalSubPhasorSPL(stageX-refDist,W/2,subArr.elements,fSub,cSpeed,state.subPeak1m);
+        subFwd1mEq=fwdAt8+20*Math.log10(refDist);
+        subRearRej=rearAt8-fwdAt8;
+        subHr=subFwd1mEq-mainArrPk;
       }
 
       const totMain=mainL.length+mainR.length;
@@ -707,7 +929,7 @@
         elec={mode:'active',totBox:totMain+ffCabs.length+dlCabs.length+subN,totW,v,pf,amps,recB,acCab,sigL:state.sigCableL};
       }
 
-      return{W,L,H,stageX,firstRow,lastRow,ear,mainH,wallInset,lSep,dispH,toeIn,t60,tempC,cSpeed,volume,R,qFactor,dc,mainCont1m,mainPeak1m,mainL,mainR,sideBoxes,ffCabs,dlCabs,mainGrp,allGrp,dh,botClear,rigKg,ceilHit,lowHit,dispVEff,arrLen,laMinF,splays,mainDim:clamp(state.mainBoxW,.15,1.6),ffDim:ffP.dimM,dlDim:dlP.dimM,xMeet,dzDepth,xWall,angNear,angFar,dDist,dH,dTilt,dlDispV:dlP.dispV,tGeo,tTot,revFloor,curve,minM,maxM,minC,maxC,dMain:maxM-minM,dComb:maxC-minC,avgMin:(minC+6)-state.crest,avgMax:(maxC+6)-state.crest,drFar,subN,subXo,lam,subPk,subHr,alley,subDim:clamp(state.subWidthM,.3,1.4),subKgTot:subN*state.subKg,elec};
+      return{W,L,H,stageX,firstRow,lastRow,ear,mainH,wallInset,lSep,dispH,toeIn,t60,tempC,cSpeed,volume,R,qFactor,dc,mainCont1m,mainPeak1m,mainL,mainR,sideBoxes,ffCabs,dlCabs,mainGrp,allGrp,dh,botClear,rigKg,ceilHit,lowHit,dispVEff,arrLen,laMinF,splays,mainDim:clamp(state.mainBoxW,.15,1.6),ffDim:ffP.dimM,dlDim:dlP.dimM,xMeet,dzDepth,xWall,angNear,angFar,dDist,dH,dTilt,dlDispV:dlP.dispV,tGeo,tTot,revFloor,curve,minM,maxM,minC,maxC,dMain:maxM-minM,dComb:maxC-minC,avgMin:(minC+6)-state.crest,avgMax:(maxC+6)-state.crest,drFar,subArr,subN,fSub,subFwd1mEq,subHr,subRearRej,subDim:clamp(state.subWidthM,.3,1.4),subKgTot:subN*state.subKg,elec};
     }
 
     function rgb(v,lo,hi){
@@ -774,7 +996,38 @@
         const bx=pL+b.x*sX,by=fY-b.z*sY,bh=Math.max(6,b.boxH*sY),bw=state.sysType==='la'?Math.max(9,bh*1.15):Math.max(9,bh*.55);
         ctx.save();ctx.translate(bx,by);ctx.rotate(b.tiltDeg*DEG);ctx.fillStyle='#22d3ee';ctx.strokeStyle='#0b0f17';ctx.lineWidth=1;ctx.fillRect(-bw/2,-bh/2,bw,bh);ctx.strokeRect(-bw/2,-bh/2,bw,bh);ctx.restore();
       });
-      if(m.subN>0){const sp=Math.max(10,m.subDim*sY);ctx.fillStyle='#f59e0b';ctx.fillRect(pL+m.stageX*sX-sp/2,fY-sp,sp,sp)}
+
+      // Draw Sub Array in Side-View
+      if(m.subN>0){
+        ctx.save();ctx.beginPath();ctx.rect(pL,cY,aW,fY-cY);ctx.clip();
+        const sp=Math.max(10,m.subDim*sY);
+        if(state.subConfig==='csa'){
+          const stackN=Math.min(3,m.subN);
+          for(let k=0;k<stackN;k++){
+            const isRear=(k===1);
+            const sx=pL+m.stageX*sX-sp/2,sy=fY-(k+1)*sp;
+            ctx.fillStyle=isRear?'#b45309':'#f59e0b';
+            ctx.strokeStyle=isRear?'#f43f5e':'#0b0f17';ctx.lineWidth=isRear?1.8:1;
+            ctx.fillRect(sx,sy,sp,sp);ctx.strokeRect(sx,sy,sp,sp);
+            ctx.fillStyle='#fff';ctx.font='700 9px ui-monospace,monospace';ctx.textAlign='center';
+            ctx.fillText(isRear?'◀Ø':'▶',sx+sp/2,sy+sp/2+3);
+          }
+        }else{
+          const seenX=new Set();
+          m.subArr.elements.forEach(el=>{
+            const rx=Math.round(el.x*20)/20;
+            if(seenX.has(rx))return;seenX.add(rx);
+            const sx=pL+el.x*sX-sp/2,sy=fY-sp;
+            ctx.fillStyle=el.pol<0?'#b45309':'#f59e0b';
+            ctx.strokeStyle=el.pol<0?'#f43f5e':'#0b0f17';ctx.lineWidth=el.pol<0?1.8:1;
+            ctx.fillRect(sx,sy,sp,sp);ctx.strokeRect(sx,sy,sp,sp);
+            ctx.fillStyle='#fff';ctx.font='700 9px ui-monospace,monospace';ctx.textAlign='center';
+            ctx.fillText(el.facing<0?'◀Ø':'▶',sx+sp/2,sy+sp/2+3);
+          });
+        }
+        ctx.restore();
+      }
+
       if(state.enableFrontFill&&m.ffCabs.length){const fp=Math.max(7,m.ffDim*sY);ctx.fillStyle='#10b981';ctx.fillRect(pL+m.stageX*sX-fp/2,fY-m.ffCabs[0].z*sY-fp/2,fp,fp)}
       if(state.enableDelay){const dp=Math.max(9,m.dlDim*sY*1.3);ctx.fillStyle='#a78bfa';ctx.fillRect(pL+(m.stageX+m.dDist)*sX-dp*.35,fY-m.dH*sY-dp*.5,dp*.7,dp)}
       ctx.fillStyle='#10b981';ctx.fillRect(nX-2,fY-7,4,7);ctx.fillRect(fX-2,fY-7,4,7);
@@ -793,25 +1046,45 @@
       const pL=50,pR=22,pT=24,pB=34,aW=Math.max(60,W-pL-pR),aH=Math.max(60,H-pT-pB);
       const s=Math.min(aW/m.L,aH/m.W),rw=m.L*s,rh=m.W*s,ox=pL+(aW-rw)/2,oy=pT+(aH-rh)/2;
       topG={ox,oy,s};
-      const hi=Math.ceil(m.maxC+2),lo=hi-20;$('scaleMin').textContent=`${lo} dB`;$('scaleMax').textContent=`${hi} dB`;
+
+      const isSubMap=state.mapMode==='sub'&&m.subN>0;
+      let hi=Math.ceil(m.maxC+2),lo=hi-20;
+      if(isSubMap){
+        const refAud=evalSubPhasorSPL(m.stageX+Math.min(6,m.lastRow),m.W/2,m.subArr.elements,m.fSub,m.cSpeed,state.subPeak1m);
+        hi=Math.ceil(refAud+10);lo=hi-24;
+      }
+      $('scaleMin').textContent=`${lo} dB`;$('scaleMax').textContent=`${hi} dB`;
 
       if(state.showHeat){
-        const gw=state.sysType==='la'?80:96,gh=clamp(Math.round(gw*(m.W/m.L)),28,84);
+        const gw=isSubMap?110:(state.sysType==='la'?80:96);
+        const gh=clamp(Math.round(gw*(m.W/m.L)),30,90);
         const off=document.createElement('canvas');off.width=gw;off.height=gh;
         const octx=off.getContext('2d'),img=octx.createImageData(gw,gh),d=img.data;
         for(let py=0;py<gh;py++){
           const my=((py+.5)/gh)*m.W;
           for(let px=0;px<gw;px++){
-            const[r,g,b]=rgb(sysSPL(((px+.5)/gw)*m.L,my,m.ear,m.allGrp),lo,hi),k=(py*gw+px)*4;
-            d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=155;
+            const mx=((px+.5)/gw)*m.L;
+            const val=isSubMap
+              ? evalSubPhasorSPL(mx,my,m.subArr.elements,m.fSub,m.cSpeed,state.subPeak1m)
+              : sysSPL(mx,my,m.ear,m.allGrp);
+            const[r,g,b]=rgb(val,lo,hi),k=(py*gw+px)*4;
+            d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=isSubMap?195:155;
           }
         }
         octx.putImageData(img,0,0);ctx.drawImage(off,ox,oy,rw,rh);
       }else{ctx.fillStyle='#0f1726';ctx.fillRect(ox,oy,rw,rh)}
 
       ctx.save();ctx.beginPath();ctx.rect(ox,oy,rw,rh);ctx.clip();
-      if(m.stageX>.1){ctx.fillStyle='rgba(15,23,42,.72)';ctx.fillRect(ox,oy,m.stageX*s,rh);ctx.strokeStyle='rgba(148,163,184,.55)';ctx.beginPath();ctx.moveTo(ox+m.stageX*s,oy);ctx.lineTo(ox+m.stageX*s,oy+rh);ctx.stroke()}
-      ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;const st=Math.max(m.L,m.W)>30?2:1;
+      if(m.stageX>.1){
+        ctx.fillStyle=isSubMap?'rgba(15,23,42,.22)':'rgba(15,23,42,.72)';
+        ctx.fillRect(ox,oy,m.stageX*s,rh);
+        ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+        ctx.beginPath();ctx.moveTo(ox+m.stageX*s,oy);ctx.lineTo(ox+m.stageX*s,oy+rh);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle='rgba(226,232,240,.85)';ctx.font='700 10px ui-monospace,monospace';ctx.textAlign='left';
+        ctx.fillText('STAGE',ox+6,oy+14);
+      }
+
+      ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;const st=Math.max(m.L,m.W)>30?2:1;
       for(let x=st;x<m.L;x+=st){ctx.beginPath();ctx.moveTo(ox+x*s,oy);ctx.lineTo(ox+x*s,oy+rh);ctx.stroke()}
       for(let y=st;y<m.W;y+=st){ctx.beginPath();ctx.moveTo(ox,oy+y*s);ctx.lineTo(ox+rw,oy+y*s);ctx.stroke()}
 
@@ -819,7 +1092,7 @@
       [m.firstRow,m.lastRow].forEach(r=>{const x=ox+(m.stageX+r)*s;ctx.beginPath();ctx.moveTo(x,oy);ctx.lineTo(x,oy+rh);ctx.stroke()});
       ctx.setLineDash([]);
 
-      if(m.xMeet>.2){
+      if(!isSubMap&&m.xMeet>.2){
         const sx=ox+m.stageX*s,mx=ox+(m.stageX+m.xMeet)*s;
         ctx.beginPath();ctx.moveTo(sx,oy+m.wallInset*s);ctx.lineTo(mx,oy+m.W/2*s);ctx.lineTo(sx,oy+(m.W-m.wallInset)*s);ctx.closePath();
         const warn=!state.enableFrontFill&&m.dzDepth>0;
@@ -827,7 +1100,7 @@
         ctx.strokeStyle=warn?'rgba(244,63,94,.72)':'rgba(244,63,94,.35)';ctx.stroke();
       }
 
-      if(state.showCones){
+      if(!isSubMap&&state.showCones){
         const hc=(c,col)=>{
           const cx=ox+c.x*s,cy=oy+c.y*s,r=m.L*1.4,a1=c.yaw-(c.dispH/2)*DEG,a2=c.yaw+(c.dispH/2)*DEG;
           ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.beginPath();
@@ -838,39 +1111,42 @@
         m.dlCabs.forEach(c=>hc(c,'rgba(167,139,250,.85)'));
       }
 
-      if(state.showDc&&m.stageX+m.dc<m.L){
+      if(!isSubMap&&state.showDc&&m.stageX+m.dc<m.L){
         const dx=ox+(m.stageX+m.dc)*s;ctx.strokeStyle='rgba(16,185,129,.9)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(dx,oy);ctx.lineTo(dx,oy+rh);ctx.stroke();ctx.setLineDash([]);
       }
 
       if(m.subN>0){
-        ctx.fillStyle='#f59e0b';ctx.strokeStyle='#0b0f17';ctx.lineWidth=1.2;
-        const sx=ox+m.stageX*s,sp=Math.max(9,m.subDim*s);
-        if(state.subConfig==='coupled'||m.subN===1){
-          const sy=oy+(m.W/2)*s-(m.subN*(sp+2)-2)/2;
-          for(let i=0;i<m.subN;i++){ctx.fillRect(sx-sp*.4,sy+i*(sp+2),sp,sp);ctx.strokeRect(sx-sp*.4,sy+i*(sp+2),sp,sp)}
-        }else{
-          const h=Math.ceil(m.subN/2),ly=oy+(m.wallInset+.65)*s,ry=oy+(m.W-m.wallInset-.65)*s;
-          for(let i=0;i<h;i++){
-            ctx.fillRect(sx-sp*.4,ly+i*(sp+2)-sp/2,sp,sp);ctx.strokeRect(sx-sp*.4,ly+i*(sp+2)-sp/2,sp,sp);
-            if(i*2+1<m.subN){ctx.fillRect(sx-sp*.4,ry-i*(sp+2)-sp/2,sp,sp);ctx.strokeRect(sx-sp*.4,ry-i*(sp+2)-sp/2,sp,sp)}
-          }
-        }
+        const sp=Math.max(11,m.subDim*s);
+        m.subArr.elements.forEach(el=>{
+          const sx=ox+el.x*s,sy=oy+el.y*s;
+          ctx.fillStyle=el.pol<0?'#b45309':'#f59e0b';
+          ctx.strokeStyle=el.pol<0?'#f43f5e':'#0b0f17';
+          ctx.lineWidth=el.pol<0?2:1.3;
+          ctx.fillRect(sx-sp/2,sy-sp/2,sp,sp);
+          ctx.strokeRect(sx-sp/2,sy-sp/2,sp,sp);
+          ctx.fillStyle='#ffffff';
+          ctx.font='700 9px ui-monospace,monospace';
+          ctx.textAlign='center';
+          ctx.fillText(el.facing<0?'◀':'▶',sx,sy+3);
+        });
       }
 
+      ctx.globalAlpha=isSubMap?.45:1;
       const box=(c,col,dp,wp)=>{ctx.save();ctx.translate(ox+c.x*s,oy+c.y*s);ctx.rotate(c.yaw);ctx.fillStyle=col;ctx.strokeStyle='#0b0f17';ctx.lineWidth=1.2;ctx.fillRect(-dp/2,-wp/2,dp,wp);ctx.strokeRect(-dp/2,-wp/2,dp,wp);ctx.restore()};
       const mw=Math.max(11,m.mainDim*s);box(m.mainL[0],'#22d3ee',mw*.75,mw);box(m.mainR[0],'#22d3ee',mw*.75,mw);
       const fp=Math.max(7,m.ffDim*s);m.ffCabs.forEach(c=>box(c,'#10b981',fp*.85,fp));
       const dp=Math.max(9,m.dlDim*s);m.dlCabs.forEach(c=>box(c,'#a78bfa',dp*.85,dp));
+      ctx.globalAlpha=1;
 
       if(state.topProbe&&state.topProbe.x<=m.L&&state.topProbe.y<=m.W){
         const px=ox+state.topProbe.x*s,py=oy+state.topProbe.y*s;
-        ctx.strokeStyle='rgba(255,255,255,.75)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,oy);ctx.lineTo(px,oy+rh);ctx.moveTo(ox,py);ctx.lineTo(ox+rw,py);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle='rgba(255,255,255,.8)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,oy);ctx.lineTo(px,oy+rh);ctx.moveTo(ox,py);ctx.lineTo(ox+rw,py);ctx.stroke();ctx.setLineDash([]);
         ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle='#f59e0b';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
       }
       ctx.restore();
       ctx.strokeStyle='#64748b';ctx.lineWidth=2;ctx.strokeRect(ox,oy,rw,rh);
       ctx.fillStyle='#94a3b8';ctx.font='600 11px ui-monospace,monospace';ctx.textAlign='center';
-      ctx.fillText(`เวที (${m.stageX.toFixed(1)}m) → ท้ายห้อง L = ${m.L.toFixed(1)} m | L–R ห่าง ${m.lSep.toFixed(2)} m`,ox+rw/2,oy+rh+22);
+      ctx.fillText(isSubMap?`Sub Array 2D Wave Map @ ${m.fSub} Hz (${SUB_MODE_NAMES[state.subConfig]}) | ซ้าย = หลังเวที (Stage) → ขวา = โซนผู้ฟัง`:`เวที (${m.stageX.toFixed(1)}m) → ท้ายห้อง L = ${m.L.toFixed(1)} m | L–R ห่าง ${m.lSep.toFixed(2)} m`,ox+rw/2,oy+rh+22);
       ctx.save();ctx.translate(ox-25,oy+rh/2);ctx.rotate(-Math.PI/2);ctx.fillText(`กว้าง W = ${m.W.toFixed(1)} m`,0,0);ctx.restore();
     }
 
@@ -919,6 +1195,7 @@
 
     function syncVis(){
       const la=state.sysType==='la',act=state.driveType==='active',pk=act||state.splMode==='peak';
+      const sm=state.subConfig;
       $('psOnlyFields').classList.toggle('hidden',la);$('laOnlyFields').classList.toggle('hidden',!la);$('rowLaPhysics').classList.toggle('hidden',!la);
       $('lblMainH').textContent=la?'สูงจุดแขวนบน (Top Bumper)':'สูง Acoustic Center';
       $('btnAutoAim').textContent=la?'Auto Splay':'Auto Tilt';
@@ -930,6 +1207,16 @@
       $('delayFields').classList.toggle('disabled',!state.enableDelay);
       $('subFields').classList.toggle('disabled',!state.enableSub);
 
+      const needLat=['broadside','arc','gradient','csa','endfire'].includes(sm);
+      const needDepth=['gradient','csa','endfire'].includes(sm);
+      $('subLateralRow').classList.toggle('hidden',!needLat);
+      $('subArcField').classList.toggle('hidden',sm!=='arc');
+      $('subDepthRow').classList.toggle('hidden',!needDepth);
+      $('subDepthRow').classList.toggle('three-col',sm==='endfire');
+      $('subEfRowsField').classList.toggle('hidden',sm!=='endfire');
+      $('lblSubDepth').textContent=sm==='csa'?'ความลึกอะคูสติกตู้ (CSA Depth)':'ระยะหน้า–หลัง (d = λ/4)';
+      $('btnAutoSubSpace').textContent=sm==='csa'?'ค่าฐาน CSA (0.65m)':'Auto λ/4 @ Freq';
+
       document.querySelectorAll('[data-systype]').forEach(b=>b.classList.toggle('active',b.dataset.systype===state.sysType));
       document.querySelectorAll('[data-drive]').forEach(b=>b.classList.toggle('active-amber',b.dataset.drive===state.driveType));
       document.querySelectorAll('[data-splmode]').forEach(b=>b.classList.toggle('active',b.dataset.splmode===state.splMode));
@@ -937,6 +1224,10 @@
       document.querySelectorAll('[data-sub-size]').forEach(b=>b.classList.toggle('active-sub',b.dataset.subSize===state.subSize));
       document.querySelectorAll('[data-ff-size]').forEach(b=>b.classList.toggle('active-ff',b.dataset.ffSize===state.ffSize));
       document.querySelectorAll('[data-delay-size]').forEach(b=>b.classList.toggle('active-fill',b.dataset.delaySize===state.delaySize));
+      document.querySelectorAll('[data-mapmode]').forEach(b=>{
+        b.classList.toggle('active',b.dataset.mapmode==='main'&&state.mapMode==='main');
+        b.classList.toggle('active-sub',b.dataset.mapmode==='sub'&&state.mapMode==='sub');
+      });
       document.querySelectorAll('#earPresets .chip').forEach(c=>{if(c.dataset.ear)c.classList.toggle('active',Math.abs(+c.dataset.ear-state.earH)<.01);if(c.dataset.t60)c.classList.toggle('active',Math.abs(+c.dataset.t60-state.t60)<.02)});
       document.querySelectorAll('#hornPresets .chip').forEach(c=>c.classList.toggle('active',+c.dataset.h===state.dispH&&+c.dataset.v===state.dispV));
       document.querySelectorAll('#haasPresets .chip').forEach(c=>c.classList.toggle('active',+c.dataset.haas===state.haasMs));
@@ -947,19 +1238,24 @@
       const mName=[state.mainBrand.trim(),state.mainModel.trim()].filter(Boolean).join(' ')||'Custom PA';
       const sName=[state.subBrand.trim(),state.subModel.trim()].filter(Boolean).join(' ')||'Sub';
       const modeTxt=`${mName} (${state.sysType==='la'?`LA ${m.mainL.length}/ข้าง`:'PS L/R'} • ${szLbl(state.mainSize)} • ${state.driveType==='active'?'Active':'Passive'})`;
-      $('bannerVenue').textContent=`${state.venueName.trim()||'(ยังไม่ระบุชื่อร้าน)'} — ${state.zoneName.trim()||'Main PA'} | ${modeTxt}${m.subN?` + ${m.subN}×${sName}`:''}`;
+      const subBadge=m.subN?` + ${m.subN}×${sName} [${SUB_MODE_NAMES[state.subConfig]}]`:'';
+      $('bannerVenue').textContent=`${state.venueName.trim()||'(ยังไม่ระบุชื่อร้าน)'} — ${state.zoneName.trim()||'Main PA'} | ${modeTxt}${subBadge}`;
       $('bannerMeta').textContent=`${m.W.toFixed(1)}×${m.L.toFixed(1)}×${m.H.toFixed(1)} m (${m.volume.toFixed(0)} m³) | c=${m.cSpeed.toFixed(1)} m/s`;
+
+      $('subDspBox').innerHTML=m.subArr.dspLines.join('<br>');
 
       const setAl=(id,cond,cls,html)=>{const el=$(id);if(cond){el.className=`alert ${cls} show`;el.innerHTML=html}else el.classList.remove('show')};
       setAl('alertClearance',m.botClear<2.1,'danger',`<strong>Bottom Clearance ต่ำ (${m.botClear.toFixed(2)} ม.):</strong> ขอบล่างห้อยต่ำกว่า 2.10 ม. แนะนำยกจุดแขวนสูงขึ้นหรือลดจำนวนตู้`);
-      setAl('alertGeom',m.lowHit>m.firstRow+.4&&!state.enableFrontFill,'danger',`<strong>ขอบล่าง Main ยังไม่คลุมโต๊ะแรก:</strong> เริ่มลงถึงหูที่ ${m.lowHit.toFixed(2)} ม. (เลยโต๊ะแรก ${m.firstRow.toFixed(1)} ม.) แนะนำเพิ่ม Tilt/Splay หรือเปิด Front Fill`);
+      setAl('alertGeom',m.lowHit>m.firstRow+.4&&!state.enableFrontFill,'danger',`<strong>ขอบล่าง Main ยังไม่คลุมโต๊ะแรก:</strong> เริ่มลงถึงหูที่ ${m.lowHit.toFixed(2)} ม. แนะนำเพิ่ม Tilt/Splay หรือเปิด Front Fill`);
       setAl('alertCeiling',Number.isFinite(m.ceilHit)&&m.ceilHit<2.5,'',`<strong>เสียงสะท้อนฝ้าเพดานเร็ว:</strong> ขอบบนชนฝ้าที่ ${m.ceilHit.toFixed(2)} ม. แนะนำกดมุมก้มเพิ่ม ใช้ตู้มุม V แคบลง หรือซับเสียงฝ้าช่วง 2–3 ม. แรก`);
       if(m.dzDepth>.25&&!state.enableFrontFill) setAl('alertDeadZone',true,'info',`<strong>พบ Center Dead Zone:</strong> ขอบใน L/R บรรจบที่ ${m.xMeet.toFixed(2)} ม. แนะนำเพิ่ม Toe-in หรือเปิดใช้งาน Front Fill`);
       else if(m.dzDepth>.25&&state.enableFrontFill) setAl('alertDeadZone',true,'ok',`<strong>Front Fill ทำงานอยู่ (${m.ffCabs.length}× ${state.ffBrandModel}):</strong> ช่วยอุด Dead Zone ช่วง 0–${m.xMeet.toFixed(1)} ม.`);
       else $('alertDeadZone').classList.remove('show');
-      if(m.subN>0&&m.alley) setAl('alertSub',true,'',`<strong>เตือน Power Alley (${sName} แยก L/R ห่าง ${m.lSep.toFixed(1)} ม.):</strong> เกิน 0.65λ ที่ ${m.subXo} Hz (λ=${m.lam.toFixed(2)} ม.) แนะนำวาง Coupled Center`);
-      else if(m.subN>0&&m.subHr<3) setAl('alertSub',true,'',`<strong>Sub Headroom น้อย (+${m.subHr.toFixed(1)} dB เทียบ Main):</strong> งานดนตรีสดควรเผื่อ +6 ถึง +10 dB`);
+
+      if(m.subN>0&&m.subArr.warnText) setAl('alertSub',true,'',m.subArr.warnText);
+      else if(m.subN>0&&m.subHr<3) setAl('alertSub',true,'',`<strong>Sub Headroom น้อย (+${m.subHr.toFixed(1)} dB เทียบ Main):</strong> งานดนตรีสดควรเผื่อ Sub เหนือ Main ราว +6 ถึง +10 dB`);
       else $('alertSub').classList.remove('show');
+
       if(m.elec.mode==='passive'){
         if(m.elec.zTot<2) setAl('alertElec',true,'danger',`<strong>อันตรายอิมพีแดนซ์ต่ำกว่า 2 Ω (${m.elec.zTot.toFixed(2)} Ω):</strong> แนะนำลดจำนวนตู้ขนานต่อแชนแนล`);
         else if(m.elec.drop<-.5) setAl('alertElec',true,'danger',`<strong>สาย Low-Z สูญเสียเกิน 0.5 dB (${m.elec.drop.toFixed(2)} dB):</strong> แนะนำขยับเป็น 4.0–6.0 sq.mm`);
@@ -972,8 +1268,16 @@
       $('kpiDc').textContent=`${m.dc.toFixed(2)} m`;
       $('kpiDc').className='kpi-value '+(m.drFar>=-4?'emerald':m.drFar>=-8?'amber':'rose');
       $('kpiDcSub').textContent=`D/R ท้ายห้อง: ${m.drFar>=0?'+':''}${m.drFar.toFixed(1)} dB (Rev ${m.revFloor.toFixed(1)})`;
-      $('kpiDelay').textContent=state.enableDelay?`${m.tTot.toFixed(1)} ms`:'ปิดใช้งาน';
-      $('kpiDelaySub').textContent=state.enableDelay?`Geo ${m.tGeo.toFixed(1)} + Haas ${state.haasMs} ms`:(state.sysType==='la'?'ยิงตรงด้วย Line Array':'ใช้เฉพาะ Main คู่หน้า');
+
+      if(m.subN>0){
+        const rejTxt=m.subRearRej<-1?`${m.subRearRej.toFixed(1)} dB`:'0 dB (Omni)';
+        $('kpiSubArr').textContent=rejTxt;
+        $('kpiSubArr').className='kpi-value '+(m.subRearRej<=-10?'emerald':m.subRearRej<=-5?'cyan':'amber');
+        $('kpiSubArrSub').textContent=`${SUB_MODE_NAMES[state.subConfig]} | Sub vs Main ${m.subHr>=0?'+':''}${m.subHr.toFixed(1)} dB`;
+      }else{
+        $('kpiSubArr').textContent='ปิด Sub';$('kpiSubArr').className='kpi-value';
+        $('kpiSubArrSub').textContent='เปิดใช้งาน Sub ในหมวด 3';
+      }
 
       if(m.elec.mode==='passive'){
         $('kpiElecLabel').textContent='Low-Z แอมป์ / Cable Drop';
@@ -1004,10 +1308,14 @@
       $('spAvgRange').textContent=`${m.avgMin.toFixed(1)} – ${m.avgMax.toFixed(1)} dBA (Crest ${state.crest} dB)`;
       $('spDrRatio').textContent=`Rev ${m.revFloor.toFixed(1)} dB | D/R ${m.drFar>=0?'+':''}${m.drFar.toFixed(1)} dB`;
       $('spDrRatio').className=m.drFar>=-4?'status-good':m.drFar>=-8?'status-warn':'status-bad';
-      $('spSubSummary').textContent=m.subN?`${m.subN}×${sName} (${state.subFreqLo}–${m.subXo}Hz, ${m.subKgTot.toFixed(0)}kg) → ${m.subPk.toFixed(1)} dB (${m.subHr>=0?'+':''}${m.subHr.toFixed(1)} dB)`:'ปิดใช้งาน';
-      $('spSubSummary').className=m.subN?(!m.alley&&m.subHr>=5?'status-good':'status-warn'):'';
-      $('spFillSummary').textContent=`${state.enableFrontFill?`FF ${m.ffCabs.length}×${state.ffBrandModel}`:'FF ปิด'} | ${state.enableDelay?`Delay 2×${state.delayBrandModel}`:'Delay ปิด'}`;
-      $('spDelayDetail').textContent=state.enableDelay?`${m.tGeo.toFixed(1)} ms / ${m.tTot.toFixed(1)} ms (+${state.haasMs}ms @ ${m.tempC}°C)`:`ปิด (c=${m.cSpeed.toFixed(1)} m/s)`;
+
+      $('spSubMode').textContent=m.subN?`${m.subN}× ${sName} [${SUB_MODE_NAMES[state.subConfig]}] (${m.subKgTot.toFixed(0)} kg)`:'ปิดใช้งาน';
+      $('spSubSummary').textContent=m.subN?`${m.subFwd1mEq.toFixed(1)} dB @1m eq (${m.subHr>=0?'+':''}${m.subHr.toFixed(1)} dB vs Main)`:'—';
+      $('spSubSummary').className=m.subN?(m.subHr>=5?'status-good':'status-warn'):'';
+      $('spSubReject').textContent=m.subN?`${m.subRearRej<-.5?m.subRearRej.toFixed(1)+' dB (ลดเบสเวที)':'0.0 dB (Omni รอบทิศ)'} @ ${m.fSub} Hz`:'—';
+      $('spSubReject').className=m.subN?(m.subRearRej<=-10?'status-good':m.subRearRej<=-4?'status-warn':''):'';
+
+      $('spFillDelay').textContent=`${state.enableFrontFill?`FF ${m.ffCabs.length}×`:'FF ปิด'} | ${state.enableDelay?`Delay ${m.tGeo.toFixed(1)}/${m.tTot.toFixed(1)}ms (+${state.haasMs}ms)`:'Delay ปิด'}`;
 
       if(m.elec.mode==='passive'){
         $('spElec1Label').textContent='อิมพีแดนซ์รวม/Ch (Z_total)';$('spElec1').textContent=`${m.elec.zTot.toFixed(2)} Ω (${m.elec.nCh}×${m.elec.sZ}Ω)`;$('spElec1').className=m.elec.zTot>=4?'status-good':m.elec.zTot>=2?'status-warn':'status-bad';
@@ -1022,13 +1330,19 @@
       }
 
       if(state.topProbe&&state.topProbe.x<=m.L&&state.topProbe.y<=m.W){
-        const pC=sysSPL(state.topProbe.x,state.topProbe.y,m.ear,m.allGrp),pDr=pC-m.revFloor;
-        $('probeText').textContent=`Probe (${state.topProbe.x.toFixed(1)}m,${state.topProbe.y.toFixed(1)}m) → Cont ${pC.toFixed(1)} | Avg ${(pC+6-state.crest).toFixed(1)} dB | D/R ${pDr>=0?'+':''}${pDr.toFixed(1)} dB`;
+        if(state.mapMode==='sub'&&m.subN>0){
+          const subVal=evalSubPhasorSPL(state.topProbe.x,state.topProbe.y,m.subArr.elements,m.fSub,m.cSpeed,state.subPeak1m);
+          const zoneTag=state.topProbe.x<m.stageX?'บนเวที (Stage)':'โซนผู้ฟัง';
+          $('probeText').textContent=`Sub Probe (${state.topProbe.x.toFixed(1)}m,${state.topProbe.y.toFixed(1)}m • ${zoneTag}) → ${subVal.toFixed(1)} dB Peak @ ${m.fSub} Hz`;
+        }else{
+          const pC=sysSPL(state.topProbe.x,state.topProbe.y,m.ear,m.allGrp),pDr=pC-m.revFloor;
+          $('probeText').textContent=`Probe (${state.topProbe.x.toFixed(1)}m,${state.topProbe.y.toFixed(1)}m) → Cont ${pC.toFixed(1)} | Avg ${(pC+6-state.crest).toFixed(1)} dB | D/R ${pDr>=0?'+':''}${pDr.toFixed(1)} dB`;
+        }
       }
       drawSide(m);drawTop(m);drawChart(m);return m;
     }
 
-    const DOM_KEYS=['venueName','zoneName','roomW','roomL','roomH','stageDepth','firstRow','lastRow','earH','t60','tempC','mainBrand','mainModel','mainFreqLo','mainFreqHi','mainBoxW','mainH','wallInset','dispH','toeIn','dispV','tilt','psBoxH','psBoxWkg','laCount','laBoxH','laBoxV','laTopTilt','laMaxSplay','laSplays','laBoxWkg','laBumperKg','mainSens','mainPower','activePeak1m','activeSafetyDb','crest','qFactor','ffBrandModel','ffCount','ffGain','ffDispH','delayBrandModel','delayDist','delayH','delayDispH','delayTilt','delayGain','haasMs','subBrand','subModel','subConfig','subCount','subPeak1m','subFreqLo','subXover','subWidthM','subKg','spkZ','spkPerCh','ampHeadroom','cableL','cableA','acMainW','acDelayW','acFfW','acSubW','acVolt','acPf','sigCableL'];
+    const DOM_KEYS=['venueName','zoneName','roomW','roomL','roomH','stageDepth','firstRow','lastRow','earH','t60','tempC','mainBrand','mainModel','mainFreqLo','mainFreqHi','mainBoxW','mainH','wallInset','dispH','toeIn','dispV','tilt','psBoxH','psBoxWkg','laCount','laBoxH','laBoxV','laTopTilt','laMaxSplay','laSplays','laBoxWkg','laBumperKg','mainSens','mainPower','activePeak1m','activeSafetyDb','crest','qFactor','ffBrandModel','ffCount','ffGain','ffDispH','delayBrandModel','delayDist','delayH','delayDispH','delayTilt','delayGain','haasMs','subBrand','subModel','subConfig','subCount','subTargetFreq','subXover','subLatSpace','subArcAngle','subDepthSpace','subEfRows','subPeak1m','subFreqLo','subWidthM','subKg','spkZ','spkPerCh','ampHeadroom','cableL','cableA','acMainW','acDelayW','acFfW','acSubW','acVolt','acPf','sigCableL'];
     function syncDOM(){
       DOM_KEYS.forEach(k=>{if($(k))$(k).value=state[k]});
       $('passivePeakPower').value=state.mainPower;
@@ -1039,9 +1353,9 @@
     }
 
     const PRESETS={
-      'rcf-bar':()=>{Object.assign(state,{venueName:'กึ่งบาร์ดนตรีสด (RCF Active)',zoneName:'Main Stage / PA',roomW:10,roomL:15,roomH:3.5,stageDepth:1.5,firstRow:2,lastRow:12.5,earH:1.2,t60:1,tempC:25,mainH:2.8,wallInset:.75,tilt:11,toeIn:15,crest:15,enableFrontFill:false,enableDelay:true,delayBrandModel:'RCF ART 910-A',delaySize:'10',delayDist:7,delayH:2.7,delayDispH:100,delayTilt:15,delayGain:-3,haasMs:10,acDelayW:180,enableSub:true,subConfig:'coupled',subCount:2});applyMainObj(BUILTIN_MAIN[0]);applySubObj(BUILTIN_SUB[0]);$('mainLibSelect').value='rcf-art912a';$('subLibSelect').value='rcf-8003mk3'},
-      'db-ps':()=>{Object.assign(state,{venueName:'พรีเมียมไลฟ์บาร์ (d&b Y7P)',zoneName:'Live Room',roomW:10,roomL:16,roomH:3.8,stageDepth:2,firstRow:2,lastRow:13,earH:1.2,t60:.85,tempC:24,mainH:3,wallInset:.8,tilt:10,toeIn:15,crest:14,enableFrontFill:true,ffBrandModel:'d&b E8',ffSize:'8',ffCount:2,ffGain:-9,ffDispH:90,enableDelay:true,delayBrandModel:'d&b E8',delaySize:'8',delayDist:7.5,delayH:2.9,delayDispH:90,delayTilt:15,delayGain:-4,haasMs:10,enableSub:true,subBrand:'d&b audiotechnik',subModel:'Y-SUB',subSize:'18',subConfig:'coupled',subCount:2,subPeak1m:134,subFreqLo:39,subXover:95,subWidthM:.63,subKg:52,spkZ:8,spkPerCh:1,ampHeadroom:30,cableL:20,cableA:4});applyMainObj(BUILTIN_MAIN[2]);$('mainLibSelect').value='db-y7p';$('subLibSelect').value='__cur__'},
-      'rcf-la':()=>{Object.assign(state,{venueName:'ไลฟ์เฮาส์ (RCF HDL 6-A)',zoneName:'Main Hall',roomW:14,roomL:24,roomH:6,stageDepth:3,firstRow:2.5,lastRow:20,earH:1.5,t60:1.1,tempC:23,mainH:5.2,wallInset:1.2,toeIn:8,laCount:4,laTopTilt:3,laSplays:'1, 3, 6',crest:12,enableFrontFill:true,ffBrandModel:'RCF ART 910-A',ffSize:'10',ffCount:2,ffGain:-7,ffDispH:100,acFfW:180,enableDelay:false,enableSub:true,subConfig:'coupled',subCount:4});applyMainObj(BUILTIN_MAIN[1]);applySubObj(BUILTIN_SUB[0]);$('mainLibSelect').value='rcf-hdl6a';$('subLibSelect').value='rcf-8003mk3'}
+      'rcf-bar':()=>{Object.assign(state,{venueName:'กึ่งบาร์ดนตรีสด (RCF + Gradient Cardioid)',zoneName:'Main Stage / PA',roomW:10,roomL:15,roomH:3.5,stageDepth:2.5,firstRow:2,lastRow:11.5,earH:1.2,t60:1,tempC:25,mainH:2.8,wallInset:.75,tilt:11,toeIn:15,crest:15,enableFrontFill:false,enableDelay:true,delayBrandModel:'RCF ART 910-A',delaySize:'10',delayDist:6.5,delayH:2.7,delayDispH:100,delayTilt:15,delayGain:-3,haasMs:10,acDelayW:180,enableSub:true,subConfig:'gradient',subCount:2,subTargetFreq:63,subDepthSpace:1.37,mapMode:'sub'});applyMainObj(BUILTIN_MAIN[0]);applySubObj(BUILTIN_SUB[0]);$('mainLibSelect').value='rcf-art912a';$('subLibSelect').value='rcf-8003mk3'},
+      'db-ps':()=>{Object.assign(state,{venueName:'ไลฟ์บาร์ (d&b Y7P + 3× CSA 2:1)',zoneName:'Live Room',roomW:10,roomL:16,roomH:3.8,stageDepth:2.0,firstRow:2,lastRow:13,earH:1.2,t60:.85,tempC:24,mainH:3,wallInset:.8,tilt:10,toeIn:15,crest:14,enableFrontFill:true,ffBrandModel:'d&b E8',ffSize:'8',ffCount:2,ffGain:-9,ffDispH:90,enableDelay:true,delayBrandModel:'d&b E8',delaySize:'8',delayDist:7.5,delayH:2.9,delayDispH:90,delayTilt:15,delayGain:-4,haasMs:10,enableSub:true,subConfig:'csa',subCount:3,subTargetFreq:63,subDepthSpace:.65,spkZ:8,spkPerCh:1,ampHeadroom:30,cableL:20,cableA:4,mapMode:'sub'});applyMainObj(BUILTIN_MAIN[2]);applySubObj(BUILTIN_SUB[1]);$('mainLibSelect').value='db-y7p';$('subLibSelect').value='db-ysub'},
+      'rcf-la':()=>{Object.assign(state,{venueName:'ไลฟ์เฮาส์ (RCF HDL 6-A + 4× Electronic Arc)',zoneName:'Main Hall',roomW:14,roomL:24,roomH:6,stageDepth:3,firstRow:2.5,lastRow:20,earH:1.5,t60:1.1,tempC:23,mainH:5.2,wallInset:1.2,toeIn:8,laCount:4,laTopTilt:3,laSplays:'1, 3, 6',crest:12,enableFrontFill:true,ffBrandModel:'RCF ART 910-A',ffSize:'10',ffCount:2,ffGain:-7,ffDispH:100,acFfW:180,enableDelay:false,enableSub:true,subConfig:'arc',subCount:4,subTargetFreq:63,subLatSpace:1.6,subArcAngle:90,mapMode:'sub'});applyMainObj(BUILTIN_MAIN[1]);applySubObj(BUILTIN_SUB[0]);$('mainLibSelect').value='rcf-hdl6a';$('subLibSelect').value='rcf-8003mk3'}
     };
 
     $('mainLibSelect').onchange=e=>{const f=BUILTIN_MAIN.concat(customMain).find(x=>x.id===e.target.value);if(f)applyMainObj(f)};
@@ -1069,7 +1383,7 @@
       customSub.splice(i,1);saveLib();fillDropdowns($('mainLibSelect').value,'__cur__');toast('ลบรุ่น Sub แล้ว');
     };
     $('btnExportLib').onclick=()=>{
-      const b=new Blob([JSON.stringify({app:'Breezound AudioLab Library',version:'2.2',customMain,customSub},null,2)],{type:'application/json'});
+      const b=new Blob([JSON.stringify({app:'Breezound AudioLab Library',version:'2.3',customMain,customSub},null,2)],{type:'application/json'});
       const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='breezound-speaker-library.json';a.click();URL.revokeObjectURL(a.href);toast('ส่งออกไฟล์คลัง (.json) แล้ว');
     };
     $('btnImportLib').onclick=()=>$('importFileInput').click();
@@ -1090,6 +1404,14 @@
     document.querySelectorAll('[data-systype]').forEach(b=>b.onclick=()=>{state.sysType=b.dataset.systype;if(state.sysType==='la'&&state.mainH<3.6&&state.roomH>=4.2)state.mainH=Math.min(state.roomH-.5,4.2);state.mainSize!=='custom'?applyMainSize(state.mainSize):syncDOM()});
     document.querySelectorAll('[data-drive]').forEach(b=>b.onclick=()=>{state.driveType=b.dataset.drive;update()});
     document.querySelectorAll('[data-splmode]').forEach(b=>b.onclick=()=>{state.splMode=b.dataset.splmode;update()});
+    document.querySelectorAll('[data-mapmode]').forEach(b=>b.onclick=()=>{state.mapMode=b.dataset.mapmode;update()});
+    $('btnQuickSubMap').onclick=()=>{state.mapMode='sub';update();$('topCanvas').scrollIntoView({behavior:'smooth',block:'center'})};
+    $('btnAutoSubSpace').onclick=()=>{
+      const c=331.3+.606*clamp(state.tempC,0,50),f=clamp(state.subTargetFreq,28,150);
+      state.subDepthSpace=state.subConfig==='csa'?.65:Math.round((c/(4*f))*100)/100;
+      $('subDepthSpace').value=state.subDepthSpace;update();
+    };
+
     document.querySelectorAll('[data-main-size]').forEach(b=>b.onclick=()=>applyMainSize(b.dataset.mainSize));
     document.querySelectorAll('[data-sub-size]').forEach(b=>b.onclick=()=>{state.subSize=b.dataset.subSize;const p=SUB_PROF[state.subSize];if(p)Object.assign(state,{subPeak1m:p.peak,subFreqLo:p.freqLo,subXover:p.xover,subWidthM:p.widthM,subKg:p.kg,acSubW:p.acW});syncDOM()});
     document.querySelectorAll('[data-ff-size]').forEach(b=>b.onclick=()=>{state.ffSize=b.dataset.ffSize;const p=FF_PROF[state.ffSize];if(p)Object.assign(state,{ffGain:p.gain,ffDispH:p.dispH,acFfW:p.acW});syncDOM()});
@@ -1099,7 +1421,7 @@
 
     const mKeys=new Set(['mainSens','mainPower','activePeak1m','psBoxH','psBoxWkg','laBoxH','laBoxWkg','mainBoxW','acMainW']);
     const sKeys=new Set(['subPeak1m','subFreqLo','subXover','subWidthM','subKg','acSubW']);
-    const NUMS=[['roomW',3,100],['roomL',4,150],['roomH',2.4,25],['stageDepth',0,30],['firstRow',.5,60],['lastRow',1.5,145],['earH',.4,3],['t60',.15,6],['tempC',0,50],['mainFreqLo',20,400],['mainFreqHi',5000,30000],['mainBoxW',.15,1.6],['mainH',.8,24],['wallInset',.1,30],['dispH',30,150],['toeIn',0,45],['dispV',15,130],['tilt',0,50],['psBoxH',.2,2],['psBoxWkg',1,150],['laCount',2,16],['laBoxH',.15,.7],['laBoxV',5,25],['laTopTilt',-5,35],['laMaxSplay',5,20],['laBoxWkg',2,120],['laBumperKg',0,150],['mainSens',70,120],['mainPower',10,5000],['activePeak1m',95,155],['activeSafetyDb',0,12],['crest',3,30],['qFactor',1.5,60],['ffGain',-30,6],['ffDispH',50,150],['delayDist',1,130],['delayH',.8,22],['delayDispH',50,150],['delayTilt',0,50],['delayGain',-24,12],['haasMs',0,35],['subCount',1,16],['subPeak1m',105,155],['subFreqLo',18,90],['subXover',50,160],['subWidthM',.25,1.5],['subKg',5,180],['spkZ',2,16],['spkPerCh',1,8],['ampHeadroom',0,100],['cableL',.5,300],['acMainW',10,5000],['acDelayW',10,3000],['acFfW',10,3000],['acSubW',20,8000],['acVolt',100,250],['acPf',.5,1],['sigCableL',1,300]];
+    const NUMS=[['roomW',3,100],['roomL',4,150],['roomH',2.4,25],['stageDepth',0,30],['firstRow',.5,60],['lastRow',1.5,145],['earH',.4,3],['t60',.15,6],['tempC',0,50],['mainFreqLo',20,400],['mainFreqHi',5000,30000],['mainBoxW',.15,1.6],['mainH',.8,24],['wallInset',.1,30],['dispH',30,150],['toeIn',0,45],['dispV',15,130],['tilt',0,50],['psBoxH',.2,2],['psBoxWkg',1,150],['laCount',2,16],['laBoxH',.15,.7],['laBoxV',5,25],['laTopTilt',-5,35],['laMaxSplay',5,20],['laBoxWkg',2,120],['laBumperKg',0,150],['mainSens',70,120],['mainPower',10,5000],['activePeak1m',95,155],['activeSafetyDb',0,12],['crest',3,30],['qFactor',1.5,60],['ffGain',-30,6],['ffDispH',50,150],['delayDist',1,130],['delayH',.8,22],['delayDispH',50,150],['delayTilt',0,50],['delayGain',-24,12],['haasMs',0,35],['subCount',1,16],['subTargetFreq',28,150],['subXover',50,160],['subLatSpace',.4,5],['subArcAngle',20,150],['subDepthSpace',.3,3.5],['subPeak1m',105,155],['subFreqLo',18,90],['subWidthM',.25,1.5],['subKg',5,180],['spkZ',2,16],['spkPerCh',1,8],['ampHeadroom',0,100],['cableL',.5,300],['acMainW',10,5000],['acDelayW',10,3000],['acFfW',10,3000],['acSubW',20,8000],['acVolt',100,250],['acPf',.5,1],['sigCableL',1,300]];
     NUMS.forEach(([k,lo,hi])=>{
       const el=$(k);
       el.oninput=()=>{const v=parseFloat(el.value);if(!Number.isFinite(v)||v<lo)return;state[k]=Math.min(hi,v);if(k==='mainPower')$('passivePeakPower').value=state.mainPower;if(mKeys.has(k))state.mainSize='custom';if(sKeys.has(k))state.subSize='custom';update()};
@@ -1107,7 +1429,16 @@
     });
     $('passivePeakPower').oninput=e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)&&v>=10){state.mainPower=Math.min(5000,v);$('mainPower').value=state.mainPower;update()}};
     $('ffCount').onchange=e=>{state.ffCount=+e.target.value;update()};
-    $('subConfig').onchange=e=>{state.subConfig=e.target.value;update()};
+    $('subEfRows').onchange=e=>{state.subEfRows=+e.target.value;update()};
+    $('subConfig').onchange=e=>{
+      state.subConfig=e.target.value;
+      const c=331.3+.606*clamp(state.tempC,0,50),f=clamp(state.subTargetFreq,28,150);
+      if(state.subConfig==='csa'){state.subDepthSpace=.65;if(state.subCount<3)state.subCount=3}
+      else if(state.subConfig==='gradient'){state.subDepthSpace=Math.round((c/(4*f))*100)/100;if(state.subCount<2)state.subCount=2}
+      else if(state.subConfig==='endfire'){state.subDepthSpace=Math.round((c/(4*f))*100)/100;if(state.subCount<2)state.subCount=4;state.subEfRows=Math.min(4,state.subCount)}
+      else if(state.subConfig==='arc'||state.subConfig==='broadside'){if(state.subCount<4)state.subCount=4}
+      syncDOM();
+    };
     $('cableA').onchange=e=>{state.cableA=+e.target.value;update()};
     [['enableFrontFill','enableFrontFill'],['enableDelay','enableDelay'],['enableSub','enableSub'],['chkHeat','showHeat'],['chkCones','showCones'],['chkDc','showDc'],['chkRev','showRev']].forEach(([id,k])=>$(id).onchange=e=>{state[k]=e.target.checked;update()});
 
@@ -1132,7 +1463,7 @@
 
     const topP=(x,y)=>{const r=$('topCanvas').getBoundingClientRect(),mx=(x-r.left-topG.ox)/topG.s,my=(y-r.top-topG.oy)/topG.s;if(mx>=0&&mx<=state.roomL&&my>=0&&my<=state.roomW){state.topProbe={x:mx,y:my};update()}};
     $('topCanvas').onmousemove=e=>topP(e.clientX,e.clientY);
-    $('topCanvas').onmouseleave=()=>{state.topProbe=null;$('probeText').textContent='Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL และ D/R Ratio';update()};
+    $('topCanvas').onmouseleave=()=>{state.topProbe=null;$('probeText').textContent='Probe: ชี้ตำแหน่งในห้องเพื่ออ่านค่า SPL';update()};
     $('topCanvas').addEventListener('touchmove',e=>{if(e.touches[0])topP(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
 
     const chP=x=>{const r=$('splCanvas').getBoundingClientRect(),f=(x-r.left-chG.pL)/chG.aW;if(f>=0&&f<=1){state.chartProbeX=state.firstRow+f*Math.max(.5,state.lastRow-state.firstRow);update()}};
@@ -1140,11 +1471,12 @@
     $('splCanvas').onmouseleave=()=>{state.chartProbeX=null;$('chartProbe').textContent='ชี้บนกราฟเพื่ออ่านค่าเปรียบเทียบแต่ละระยะ';update()};
     $('splCanvas').addEventListener('touchmove',e=>{if(e.touches[0])chP(e.touches[0].clientX)},{passive:true});
 
-    $('btnReset').onclick=()=>{PRESETS['rcf-bar']();state.venueName='';$('venueName').value='';update()};
+    $('btnReset').onclick=()=>{PRESETS['rcf-bar']();state.venueName='';$('venueName').value='';state.mapMode='main';update()};
     $('btnCopy').onclick=()=>{
       const m=compute(),mN=[state.mainBrand.trim(),state.mainModel.trim()].filter(Boolean).join(' ')||'Custom PA',sN=[state.subBrand.trim(),state.subModel.trim()].filter(Boolean).join(' ')||'Sub';
+      const dspPlain=m.subArr.dspLines.map(l=>l.replace(/<[^>]+>/g,'')).join(' | ');
       const txt=[
-        '=== BREEZOUND AUDIOLAB : PA & LINE ARRAY SPEC (V2.2) ===',
+        '=== BREEZOUND AUDIOLAB : PA, LINE ARRAY & SUB ARRAY SPEC (V2.3) ===',
         `สถานที่: ${state.venueName.trim()||'(ไม่ระบุ)'} | โซน: ${state.zoneName} | วันที่: ${new Date().toLocaleDateString('th-TH')}`,
         `ห้อง: ${m.W.toFixed(1)}×${m.L.toFixed(1)}×${m.H.toFixed(1)}m (${m.volume.toFixed(0)}m³) | เวที ${m.stageX.toFixed(1)}m | โต๊ะ ${m.firstRow.toFixed(1)}–${m.lastRow.toFixed(1)}m | T60 ${m.t60.toFixed(2)}s`,
         `Main PA: ${mN} (${state.sysType==='la'?`LA ${m.mainL.length}/ข้าง`:'PS L/R'} • ${szLbl(state.mainSize)} • ${state.driveType.toUpperCase()}) | ${state.mainFreqLo}–${(state.mainFreqHi/1000).toFixed(1)}kHz | 1m Cont ${m.mainCont1m.toFixed(1)} / Peak ${m.mainPeak1m.toFixed(1)} dB`,
@@ -1152,9 +1484,10 @@
         `SPL/อะคูสติก: ต่าง ${m.dComb.toFixed(1)} dB | Avg ${m.avgMin.toFixed(1)}–${m.avgMax.toFixed(1)} dBA | Dc ${m.dc.toFixed(2)}m | Rev ${m.revFloor.toFixed(1)} dB | D/R ท้าย ${m.drFar>=0?'+':''}${m.drFar.toFixed(1)} dB`,
         state.enableFrontFill?`Front Fill: ${m.ffCabs.length}× ${state.ffBrandModel} (${szLbl(state.ffSize)}, ${state.ffGain} dB)`:'Front Fill: ปิด',
         state.enableDelay?`Delay Fill: 2× ${state.delayBrandModel} (@${m.dDist.toFixed(1)}m, Tilt ${m.dTilt}°, ${state.delayGain} dB) | Delay Geo ${m.tGeo.toFixed(1)}ms / +Haas ${m.tTot.toFixed(1)}ms`:'Delay Fill: ปิด',
-        m.subN?`Subwoofer: ${m.subN}× ${sN} (${state.subConfig}, ${state.subFreqLo}–${m.subXo}Hz, ${m.subKgTot.toFixed(0)}kg) → Peak ${m.subPk.toFixed(1)} dB (${m.subHr>=0?'+':''}${m.subHr.toFixed(1)} dB vs Main)`:'Subwoofer: ปิด',
+        m.subN?`Subwoofer Array: ${m.subN}× ${sN} [${SUB_MODE_NAMES[state.subConfig]}] (${m.subKgTot.toFixed(0)}kg) | Fwd ${m.subFwd1mEq.toFixed(1)} dB (${m.subHr>=0?'+':''}${m.subHr.toFixed(1)} dB vs Main) | Rear Rejection ${m.subRearRej.toFixed(1)} dB @ ${m.fSub}Hz`:'Subwoofer: ปิด',
+        m.subN?`Sub DSP: ${dspPlain}`:'',
         m.elec.mode==='passive'?`Low-Z: ${m.elec.zTot.toFixed(1)}Ω | Amp ≥${Math.ceil(m.elec.ampMin)}W/Ch | สาย ${m.elec.cL}m@${state.cableA}mm² Drop ${m.elec.drop.toFixed(2)}dB (DF ${m.elec.df.toFixed(1)})`:`Active AC: ${m.elec.totW.toFixed(0)}W (${m.elec.totBox} ตู้) = ${m.elec.amps.toFixed(1)}A@${m.elec.v}V | Dedicated ${m.elec.recB}A Type C | สาย AC ≥${m.elec.acCab} | XLR ${m.elec.sigL}m`
-      ].join('\n');
+      ].filter(Boolean).join('\n');
       navigator.clipboard.writeText(txt).then(()=>toast('คัดลอก Spec เรียบร้อยแล้ว'));
     };
     $('btnPrint').onclick=()=>window.print();
